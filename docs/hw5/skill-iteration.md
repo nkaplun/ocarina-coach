@@ -9,7 +9,7 @@ Both runs were real tasks from the PRD, run as `claude -p "/add-feature <AC>"` i
 | Run | Skill | Task | Result |
 |---|---|---|---|
 | 1 | v1 | F3 AC2: ignore sound below a volume threshold | `217f63c` red, `34052e7` green, merged in `5e015c2`. 8 new tests. |
-| 2 | v2 | F3 AC4: a note counts as "hit" only after 0.5 s held in tune | See `docs/hw5/logs/task2-v2-f3-ac4.md` |
+| 2 | v2 | F3 AC4: a note counts as "hit" only after 0.5 s held in tune | `a2dd4cb` plan, `2c4cb4a` red, `623533a` green, `c4206ef` refactor, merged in `2c68478`. 11 new tests, 160 total. |
 
 ## What went wrong in run 1 (v1)
 
@@ -39,4 +39,24 @@ Also added: the AC is quoted word for word up front (so a misread AC shows up im
 
 ## Run 2 (v2): did the changes work?
 
-_Filled in after run 2. See below._
+Log: `docs/hw5/logs/task2-v2-f3-ac4.md`.
+
+| v1 problem | In run 2 |
+|---|---|
+| 1. Whole-repo format | **Fixed.** Claude never ran `npm run format` and only staged files from the plan. The working tree was clean at the end. |
+| 2. Plan skipped | **Fixed.** `docs/plans/f3-ac4.md` was committed (`a2dd4cb`) before the first `src/` file was written. |
+| 3. Unstated decisions | **Fixed, and the biggest improvement.** The plan and report list 7 decisions the AC leaves open: what restarts the 0.5 s count, whether exactly 500 ms counts, whether a hit stays a hit, timestamps going backwards, and more. In run 1 there was one, found by chance. |
+| 4. Branch base | **Fixed.** Preflight checked the tree, switched to `main`, and created `feature/f3-ac4` from there. |
+| 5. Lint noise | **Fixed.** Claude confirmed the `coverage/` warning was the known one and moved on. |
+| 6. Loose report | **Fixed.** The report had all 5 sections. This time the refactor step produced a real commit (removed a `!` non-null assertion). |
+
+### New problem found in run 2
+
+v2 says "format with `npx prettier --write <file>`", but my permission file (`.claude/settings.json`) allows `npm run format` and not `npx prettier`. In headless mode nothing can approve the command, so it was blocked. Claude did the right thing: it skipped formatting and put the exact command under "Not done / next". The code files turned out to be formatted already. Only the plan doc needed a `style:` commit (`c9ac030`).
+
+**Fix:** add `"Bash(npx prettier:*)"` to the `allow` list in `.claude/settings.json`. Lesson: a skill rule that names a command has to be checked against the permission file. The skill and the settings have to agree.
+
+### What I'd change in a v3
+
+- Have Preflight run `npx prettier --version` so a blocked formatter shows up at the start, not at the end.
+- Add an optional `--ui` mode for ACs that need a component, with a screenshot check through the Playwright MCP server (Part 2).
