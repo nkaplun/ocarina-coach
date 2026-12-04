@@ -1,0 +1,73 @@
+- generic [active] [ref=f1e1]:
+  - main [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - heading "Fingering chart" [level=1] [ref=f1e4]
+      - paragraph [ref=f1e5]: 12-hole Alto C ocarina. Filled holes are covered, empty holes are open. Thumb holes are on the back, drawn below the body.
+    - navigation "Pick a note" [ref=f1e6]:
+      - list [ref=f1e7]:
+        - listitem [ref=f1e8]:
+          - link "A4" [ref=f1e9] [cursor=pointer]:
+            - /url: /chart?note=A4
+        - listitem [ref=f1e10]:
+          - link "A#4 / Bb4" [ref=f1e11] [cursor=pointer]:
+            - /url: /chart?note=A%234
+        - listitem [ref=f1e12]:
+          - link "B4" [ref=f1e13] [cursor=pointer]:
+            - /url: /chart?note=B4
+        - listitem [ref=f1e14]:
+          - link "C5" [ref=f1e15] [cursor=pointer]:
+            - /url: /chart?note=C5
+        - listitem [ref=f1e16]:
+          - link "C#5 / Db5" [ref=f1e17] [cursor=pointer]:
+            - /url: /chart?note=C%235
+        - listitem [ref=f1e18]:
+          - link "D5" [ref=f1e19] [cursor=pointer]:
+            - /url: /chart?note=D5
+        - listitem [ref=f1e20]:
+          - link "D#5 / Eb5" [ref=f1e21] [cursor=pointer]:
+            - /url: /chart?note=D%235
+        - listitem [ref=f1e22]:
+          - link "E5" [ref=f1e23] [cursor=pointer]:
+            - /url: /chart?note=E5
+        - listitem [ref=f1e24]:
+          - link "F5" [ref=f1e25] [cursor=pointer]:
+            - /url: /chart?note=F5
+        - listitem [ref=f1e26]:
+          - link "F#5 / Gb5" [ref=f1e27] [cursor=pointer]:
+            - /url: /chart?note=F%235
+        - listitem [ref=f1e28]:
+          - link "G5" [ref=f1e29] [cursor=pointer]:
+            - /url: /chart?note=G5
+        - listitem [ref=f1e30]:
+          - link "G#5 / Ab5" [ref=f1e31] [cursor=pointer]:
+            - /url: /chart?note=G%235
+        - listitem [ref=f1e32]:
+          - link "A5" [ref=f1e33] [cursor=pointer]:
+            - /url: /chart?note=A5
+        - listitem [ref=f1e34]:
+          - link "A#5 / Bb5" [ref=f1e35] [cursor=pointer]:
+            - /url: /chart?note=A%235
+        - listitem [ref=f1e36]:
+          - link "B5" [ref=f1e37] [cursor=pointer]:
+            - /url: /chart?note=B5
+        - listitem [ref=f1e38]:
+          - link "C6" [ref=f1e39] [cursor=pointer]:
+            - /url: /chart?note=C6
+        - listitem [ref=f1e40]:
+          - link "C#6 / Db6" [ref=f1e41] [cursor=pointer]:
+            - /url: /chart?note=C%236
+        - listitem [ref=f1e42]:
+          - link "D6" [ref=f1e43] [cursor=pointer]:
+            - /url: /chart?note=D6
+        - listitem [ref=f1e44]:
+          - link "D#6 / Eb6" [ref=f1e45] [cursor=pointer]:
+            - /url: /chart?note=D%236
+        - listitem [ref=f1e46]:
+          - link "E6" [ref=f1e47] [cursor=pointer]:
+            - /url: /chart?note=E6
+        - listitem [ref=f1e48]:
+          - link "F6" [ref=f1e49] [cursor=pointer]:
+            - /url: /chart?note=F6
+    - alert [ref=f1e50]: G4 is outside the Alto C range (A4 to F6).
+  - button "Open Next.js Dev Tools" [ref=f1e56] [cursor=pointer]
+  - alert [ref=f1e60]

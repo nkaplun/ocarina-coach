@@ -1,0 +1,8 @@
+- generic [active] [ref=f4e1]:
+  - main [ref=f4e2]:
+    - generic [ref=f4e3]:
+      - heading "Fingering chart" [level=1] [ref=f4e4]
+      - paragraph [ref=f4e5]: 12-hole Alto C ocarina. Filled holes are covered, empty holes are open. Thumb holes are on the back, drawn below the body.
+    - paragraph [ref=f4e6]: Loading chart…
+  - button "Open Next.js Dev Tools" [ref=f4e12] [cursor=pointer]
+  - alert [ref=f4e16]

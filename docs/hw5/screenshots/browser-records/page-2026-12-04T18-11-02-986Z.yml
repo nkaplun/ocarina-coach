@@ -1,0 +1,77 @@
+- generic [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Fingering chart" [level=1] [ref=e4]
+      - paragraph [ref=e5]: 12-hole Alto C ocarina. Filled holes are covered, empty holes are open. Thumb holes are on the back, drawn below the body.
+    - navigation "Pick a note" [ref=e7]:
+      - list [ref=e8]:
+        - listitem [ref=e9]:
+          - link "A4" [ref=e10] [cursor=pointer]:
+            - /url: /chart?note=A4
+        - listitem [ref=e11]:
+          - link "A#4 / Bb4" [ref=e12] [cursor=pointer]:
+            - /url: /chart?note=A%234
+        - listitem [ref=e13]:
+          - link "B4" [ref=e14] [cursor=pointer]:
+            - /url: /chart?note=B4
+        - listitem [ref=e15]:
+          - link "C5" [active] [ref=e16] [cursor=pointer]:
+            - /url: /chart?note=C5
+        - listitem [ref=e17]:
+          - link "C#5 / Db5" [ref=e18] [cursor=pointer]:
+            - /url: /chart?note=C%235
+        - listitem [ref=e19]:
+          - link "D5" [ref=e20] [cursor=pointer]:
+            - /url: /chart?note=D5
+        - listitem [ref=e21]:
+          - link "D#5 / Eb5" [ref=e22] [cursor=pointer]:
+            - /url: /chart?note=D%235
+        - listitem [ref=e23]:
+          - link "E5" [ref=e24] [cursor=pointer]:
+            - /url: /chart?note=E5
+        - listitem [ref=e25]:
+          - link "F5" [ref=e26] [cursor=pointer]:
+            - /url: /chart?note=F5
+        - listitem [ref=e27]:
+          - link "F#5 / Gb5" [ref=e28] [cursor=pointer]:
+            - /url: /chart?note=F%235
+        - listitem [ref=e29]:
+          - link "G5" [ref=e30] [cursor=pointer]:
+            - /url: /chart?note=G5
+        - listitem [ref=e31]:
+          - link "G#5 / Ab5" [ref=e32] [cursor=pointer]:
+            - /url: /chart?note=G%235
+        - listitem [ref=e33]:
+          - link "A5" [ref=e34] [cursor=pointer]:
+            - /url: /chart?note=A5
+        - listitem [ref=e35]:
+          - link "A#5 / Bb5" [ref=e36] [cursor=pointer]:
+            - /url: /chart?note=A%235
+        - listitem [ref=e37]:
+          - link "B5" [ref=e38] [cursor=pointer]:
+            - /url: /chart?note=B5
+        - listitem [ref=e39]:
+          - link "C6" [ref=e40] [cursor=pointer]:
+            - /url: /chart?note=C6
+        - listitem [ref=e41]:
+          - link "C#6 / Db6" [ref=e42] [cursor=pointer]:
+            - /url: /chart?note=C%236
+        - listitem [ref=e43]:
+          - link "D6" [ref=e44] [cursor=pointer]:
+            - /url: /chart?note=D6
+        - listitem [ref=e45]:
+          - link "D#6 / Eb6" [ref=e46] [cursor=pointer]:
+            - /url: /chart?note=D%236
+        - listitem [ref=e47]:
+          - link "E6" [ref=e48] [cursor=pointer]:
+            - /url: /chart?note=E6
+        - listitem [ref=e49]:
+          - link "F6" [ref=e50] [cursor=pointer]:
+            - /url: /chart?note=F6
+    - generic [ref=e51]:
+      - generic [ref=e52]:
+        - heading "C5" [level=2] [ref=e53]
+        - paragraph [ref=e54]: 523.3 Hz
+      - 'img "C5 fingering. Covered: left thumb, left index, left middle, left ring, left pinky, right thumb, right index, right middle, right ring, right pinky." [ref=e55]'
+  - button "Open Next.js Dev Tools" [ref=e74] [cursor=pointer]
+  - alert [ref=e78]: Fingering chart
