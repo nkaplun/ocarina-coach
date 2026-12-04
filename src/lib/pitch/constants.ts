@@ -21,3 +21,8 @@ export const IN_TUNE_CENTS = 15;
  * One semitone: 415.30 Hz (G#4) to 1479.98 Hz (F#6).
  */
 export const RANGE_MARGIN_CENTS = 100;
+/**
+ * Quietest sound (RMS amplitude, 0..1) that counts as playing (F3 AC2).
+ * 0.01 is about -40 dBFS: above typical room noise, well below a played note.
+ */
+export const MIN_VOLUME_RMS = 0.01;
