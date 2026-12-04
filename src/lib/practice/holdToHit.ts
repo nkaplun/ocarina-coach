@@ -1,5 +1,7 @@
 import type { Note } from "@/lib/notes";
-import type { AudioSample } from "@/lib/practice/volumeGate";
+import { HIT_HOLD_MS } from "@/lib/pitch/constants";
+import { checkNote } from "@/lib/pitch/checkNote";
+import { passesVolumeGate, type AudioSample } from "@/lib/practice/volumeGate";
 
 /** Progress toward holding the target note in tune long enough to count. */
 export type HoldState = {
@@ -24,9 +26,22 @@ export function updateHold(
   sample: AudioSample,
   timestampMs: number,
 ): HoldState {
-  void state;
-  void target;
-  void sample;
-  void timestampMs;
-  throw new Error("not implemented");
+  if (state.hit) return state;
+  if (!Number.isFinite(timestampMs)) return INITIAL_HOLD;
+  if (!isHeldSample(target, sample)) return INITIAL_HOLD;
+
+  const runStarted =
+    state.inTuneSinceMs !== null && timestampMs >= state.inTuneSinceMs;
+  const inTuneSinceMs = runStarted ? state.inTuneSinceMs! : timestampMs;
+  const heldMs = timestampMs - inTuneSinceMs;
+  return { inTuneSinceMs, heldMs, hit: heldMs >= HIT_HOLD_MS };
+}
+
+/** Loud enough, the right note, and within ±15 cents of it. */
+function isHeldSample(target: Note, sample: AudioSample): boolean {
+  if (!passesVolumeGate(sample)) return false;
+  const check = checkNote(target, sample.frequencyHz);
+  return (
+    check.ok && check.value.isRightNote && check.value.status === "in tune"
+  );
 }
