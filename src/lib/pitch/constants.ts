@@ -26,3 +26,5 @@ export const RANGE_MARGIN_CENTS = 100;
  * 0.01 is about -40 dBFS: above typical room noise, well below a played note.
  */
 export const MIN_VOLUME_RMS = 0.01;
+/** A note counts as "hit" once held in tune this long without a break (F3 AC4). */
+export const HIT_HOLD_MS = 500;
