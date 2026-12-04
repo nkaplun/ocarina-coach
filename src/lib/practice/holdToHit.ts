@@ -27,12 +27,14 @@ export function updateHold(
   timestampMs: number,
 ): HoldState {
   if (state.hit) return state;
-  if (!Number.isFinite(timestampMs)) return INITIAL_HOLD;
-  if (!isHeldSample(target, sample)) return INITIAL_HOLD;
+  if (!Number.isFinite(timestampMs) || !isHeldSample(target, sample)) {
+    return INITIAL_HOLD;
+  }
 
-  const runStarted =
-    state.inTuneSinceMs !== null && timestampMs >= state.inTuneSinceMs;
-  const inTuneSinceMs = runStarted ? state.inTuneSinceMs! : timestampMs;
+  // Continue the current run, or start a new one (also when the clock went back).
+  const since = state.inTuneSinceMs;
+  const inTuneSinceMs =
+    since !== null && timestampMs >= since ? since : timestampMs;
   const heldMs = timestampMs - inTuneSinceMs;
   return { inTuneSinceMs, heldMs, hit: heldMs >= HIT_HOLD_MS };
 }
