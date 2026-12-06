@@ -42,6 +42,11 @@ const FLAT_NAMES = [
   "B",
 ] as const;
 
+/** The playable note closest to `note`: A4 for anything lower, F6 for anything higher. */
+export function nearestPlayableNote(_note: Note): Note {
+  throw new Error("not implemented");
+}
+
 /** Scientific-pitch octave: MIDI 60 (middle C) is octave 4. */
 export function octaveOf(note: Note): number {
   return Math.floor(note / 12) - 1;
