@@ -9,7 +9,7 @@ type NotePickerProps = { current?: Note };
 /** Links to every playable note, A4 to F6. Plain links, no client JS. */
 export function NotePicker({ current }: NotePickerProps) {
   return (
-    <nav aria-label="Pick a note">
+    <nav id={NOTE_PICKER_ID} aria-label="Pick a note">
       <ul className="flex flex-wrap gap-2">
         {ALTO_C_NOTES.map((note) => {
           const isCurrent = note === current;

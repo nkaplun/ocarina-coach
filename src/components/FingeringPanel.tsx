@@ -1,5 +1,13 @@
+import Link from "next/link";
+import { NOTE_PICKER_ID } from "@/components/NotePicker";
 import { OcarinaChart } from "@/components/OcarinaChart";
-import { noteLabel, parseNote } from "@/lib/notes";
+import {
+  nearestPlayableNote,
+  noteLabel,
+  noteName,
+  parseNote,
+  type Note,
+} from "@/lib/notes";
 import { formatFrequencyHz } from "@/lib/pitch/format";
 import { frequencyHzAt } from "@/lib/pitch/scale";
 
@@ -16,12 +24,26 @@ export function FingeringPanel({
 
   if (!result.ok) {
     return (
-      <p
-        role="alert"
-        className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
-      >
-        {result.error}
-      </p>
+      <div className="flex flex-col gap-2">
+        <p
+          role="alert"
+          className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+        >
+          {result.error}
+        </p>
+        <p className="px-4 text-zinc-700 dark:text-zinc-300">
+          {result.reason === "out-of-range" ? (
+            <NearestNoteLink note={result.note} />
+          ) : (
+            <>
+              <a href={`#${NOTE_PICKER_ID}`} className={LINK_CLASS}>
+                Pick a note from the list
+              </a>
+              .
+            </>
+          )}
+        </p>
+      </div>
     );
   }
 
@@ -35,5 +57,24 @@ export function FingeringPanel({
       </div>
       <OcarinaChart note={result.value} />
     </section>
+  );
+}
+
+const LINK_CLASS =
+  "font-medium underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white";
+
+/** "Try A4, the nearest playable note." for a note outside the range. */
+function NearestNoteLink({ note }: { note: Note }) {
+  const nearest = noteName(nearestPlayableNote(note));
+  return (
+    <>
+      <Link
+        href={`/chart?note=${encodeURIComponent(nearest)}`}
+        className={LINK_CLASS}
+      >
+        Try {nearest}
+      </Link>
+      , the nearest playable note.
+    </>
   );
 }
