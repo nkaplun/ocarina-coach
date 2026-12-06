@@ -49,3 +49,29 @@ describe("F1 AC1 note names used in picker URLs", () => {
     });
   });
 });
+
+describe("F1 AC5 (#9) parseNote says why a note is invalid", () => {
+  it.each([
+    ["G4", 67],
+    ["G#4", 68],
+    ["C4", 60],
+    ["F#6", 90],
+    ["G6", 91],
+    ["C7", 96],
+  ])("marks %j as out of range and keeps its note (MIDI %i)", (text, midi) => {
+    expect(parseNote(text)).toMatchObject({
+      ok: false,
+      reason: "out-of-range",
+      note: midi,
+    });
+  });
+
+  it.each(["", "banana", "H2", "C#", "<script>"])(
+    "marks %j as not a note, with no parsed note",
+    (text) => {
+      const result = parseNote(text);
+      expect(result).toMatchObject({ ok: false, reason: "not-a-note" });
+      expect(result).not.toHaveProperty("note");
+    },
+  );
+});

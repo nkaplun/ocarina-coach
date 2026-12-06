@@ -3,7 +3,9 @@ import {
   ALTO_C_NOTES,
   HIGHEST_NOTE,
   LOWEST_NOTE,
+  nearestPlayableNote,
   noteLabel,
+  noteName,
 } from "@/lib/notes";
 
 describe("F1 AC1 note list covers A4 to F6 in order", () => {
@@ -51,5 +53,24 @@ describe("F1 AC1 note list covers A4 to F6 in order", () => {
       "E6",
       "F6",
     ]);
+  });
+});
+
+describe("F1 AC5 (#9) nearest playable note for an out-of-range note", () => {
+  it.each([
+    ["G4", 67, "A4"],
+    ["G#4", 68, "A4"],
+    ["C4", 60, "A4"],
+    ["F#6", 90, "F6"],
+    ["G6", 91, "F6"],
+    ["C7", 96, "F6"],
+  ])("%s (MIDI %i) moves to %s", (_name, midi, expected) => {
+    expect(noteName(nearestPlayableNote(midi))).toBe(expected);
+  });
+
+  it("keeps every playable note, including the A4 and F6 edges", () => {
+    ALTO_C_NOTES.forEach((note) => {
+      expect(nearestPlayableNote(note)).toBe(note);
+    });
   });
 });

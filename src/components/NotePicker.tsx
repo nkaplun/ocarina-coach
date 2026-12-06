@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { ALTO_C_NOTES, noteLabel, noteName, type Note } from "@/lib/notes";
 
+/** Id of the note list, so other parts of the page can link to it. */
+export const NOTE_PICKER_ID = "note-picker";
+
 type NotePickerProps = { current?: Note };
 
 /** Links to every playable note, A4 to F6. Plain links, no client JS. */
 export function NotePicker({ current }: NotePickerProps) {
   return (
-    <nav aria-label="Pick a note">
+    <nav id={NOTE_PICKER_ID} aria-label="Pick a note">
       <ul className="flex flex-wrap gap-2">
         {ALTO_C_NOTES.map((note) => {
           const isCurrent = note === current;

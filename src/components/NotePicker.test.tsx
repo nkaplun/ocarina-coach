@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { NotePicker } from "@/components/NotePicker";
+import { NOTE_PICKER_ID, NotePicker } from "@/components/NotePicker";
 import { ALTO_C_NOTES, noteLabel } from "@/lib/notes";
 
 describe("F1 AC1 note picker lists 21 notes in order", () => {
@@ -37,5 +37,14 @@ describe("F1 AC1 note picker lists 21 notes in order", () => {
     expect(
       screen.queryByRole("link", { current: "page" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("F1 AC5 (#9) note list is a link target", () => {
+  it("gives the nav the id the invalid-note message links to", () => {
+    render(<NotePicker />);
+    expect(
+      screen.getByRole("navigation", { name: "Pick a note" }),
+    ).toHaveAttribute("id", NOTE_PICKER_ID);
   });
 });
