@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ALTO_C_NOTES, noteLabel, noteName, type Note } from "@/lib/notes";
 
+/** Id of the note list, so other parts of the page can link to it. */
+export const NOTE_PICKER_ID = "note-picker";
+
 type NotePickerProps = { current?: Note };
 
 /** Links to every playable note, A4 to F6. Plain links, no client JS. */
