@@ -43,8 +43,8 @@ const FLAT_NAMES = [
 ] as const;
 
 /** The playable note closest to `note`: A4 for anything lower, F6 for anything higher. */
-export function nearestPlayableNote(_note: Note): Note {
-  throw new Error("not implemented");
+export function nearestPlayableNote(note: Note): Note {
+  return Math.min(Math.max(note, LOWEST_NOTE), HIGHEST_NOTE);
 }
 
 /** Scientific-pitch octave: MIDI 60 (middle C) is octave 4. */
@@ -52,8 +52,14 @@ export function octaveOf(note: Note): number {
   return Math.floor(note / 12) - 1;
 }
 
+/**
+ * Why a note was rejected. "out-of-range" carries the parsed note so the UI
+ * can suggest the nearest playable one.
+ */
 export type ParseNoteResult =
-  { ok: true; value: Note } | { ok: false; error: string };
+  | { ok: true; value: Note }
+  | { ok: false; reason: "not-a-note"; error: string }
+  | { ok: false; reason: "out-of-range"; note: Note; error: string };
 
 /** Turns text like "A#4" or "Bb4" into a playable note, or explains why not. */
 export function parseNote(text: string): ParseNoteResult {
@@ -62,6 +68,7 @@ export function parseNote(text: string): ParseNoteResult {
   if (!match) {
     return {
       ok: false,
+      reason: "not-a-note",
       error: `"${trimmed}" is not a note name. Use a letter A to G, an optional # or b, and an octave, like C5 or Bb4.`,
     };
   }
@@ -72,6 +79,8 @@ export function parseNote(text: string): ParseNoteResult {
   if (note < LOWEST_NOTE || note > HIGHEST_NOTE) {
     return {
       ok: false,
+      reason: "out-of-range",
+      note,
       error: `${trimmed} is outside the Alto C range (A4 to F6).`,
     };
   }
