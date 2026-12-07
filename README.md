@@ -25,12 +25,16 @@ Next.js 16 (App Router) + TypeScript + Tailwind, Vitest + Testing Library. P3 ad
 ## Run it
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000/chart
-npm test           # all unit tests
-npm run coverage   # coverage report
+npm ci --legacy-peer-deps   # install the lockfile as-is (see below)
+npx next typegen            # generate route types that typecheck needs
+npm run dev                 # http://localhost:3000/chart
+npm test                    # all unit tests
+npm run coverage            # coverage report
 npm run lint && npm run typecheck
 ```
+
+- **`--legacy-peer-deps`:** the lockfile pairs `vitest` 4.1.12 with `@testing-library/jest-dom` 8.0.0, which declares a peer range of `vitest >=5 <6`, so plain `npm install` or `npm ci` stops with ERESOLVE. The flag installs the lockfile unchanged, and the tests pass on it.
+- **`npx next typegen`:** `tsc` needs route types such as `LayoutProps`, which Next generates into the gitignored `.next/`. Without them, `npm run typecheck` fails with `Cannot find name 'LayoutProps'`. Running `npm run dev` or `npm run build` once also generates them.
 
 ## How this repo is built
 
