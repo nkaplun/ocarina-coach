@@ -15,7 +15,7 @@ I didn't add a server of my own. The Playwright server is committed at project s
 ```
 
 1. **Approved the shared server on first launch.** The first time I started `claude` in my clone after `.mcp.json` arrived, Claude Code asked whether to trust the servers in the project's `.mcp.json`. I approved `playwright`. Claude Code stores that choice in `.claude/settings.local.json` (`"enabledMcpjsonServers": ["playwright"]`). That file is per-machine and isn't committed (my global git ignore excludes it), so each teammate approves the server once on their own machine.
-2. **Confirmed with `/mcp`.** `playwright` showed as connected. The same panel is in the shared screenshot [`../screenshots/mcp-connected.png`](../screenshots/mcp-connected.png).
+2. **Confirmed with `/mcp`.** `playwright` showed as connected, listed under "Project MCPs" from the repo's `.mcp.json`, with 25 tools. Screenshot: [`screenshots/mcp-connected-kishan.png`](screenshots/mcp-connected-kishan.png). The other servers in that panel come from my personal Claude account, not the repo.
 
 Before writing `/fix-issue` v2 I took a test screenshot to see where files land ([`skill-iteration.md`](skill-iteration.md)). A relative `filename` such as `docs/hw5/kishan/screenshots/<name>.png` resolves from the repo root. Everything else the server writes goes to its `--output-dir`.
 
