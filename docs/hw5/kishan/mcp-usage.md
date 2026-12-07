@@ -14,19 +14,24 @@ I didn't add a server of my own. The Playwright server is committed at project s
 }
 ```
 
-1. **Approved the shared server on first launch.** The first time I started `claude` in the repo after `.mcp.json` arrived, Claude Code asked whether to trust the servers in the project's `.mcp.json`. I approved `playwright`. Claude Code stores that choice in `.claude/settings.local.json` (`"enabledMcpjsonServers": ["playwright"]`). That file is per-machine and git ignores it, so each teammate approves the server once on their own machine.
+1. **Approved the shared server on first launch.** The first time I started `claude` in my clone after `.mcp.json` arrived, Claude Code asked whether to trust the servers in the project's `.mcp.json`. I approved `playwright`. Claude Code stores that choice in `.claude/settings.local.json` (`"enabledMcpjsonServers": ["playwright"]`). That file is per-machine and isn't committed (my global git ignore excludes it), so each teammate approves the server once on their own machine.
 2. **Confirmed with `/mcp`.** `playwright` showed as connected. The same panel is in the shared screenshot [`../screenshots/mcp-connected.png`](../screenshots/mcp-connected.png).
-3. **Reproduced it from a fresh clone.** A fresh clone has no `.claude/settings.local.json`, so the server can only come from the committed `.mcp.json`, not from my personal config. The steps:
-
-   ```bash
-   git clone https://github.com/nkaplun/ocarina-coach && cd ocarina-coach
-   npm ci --legacy-peer-deps   # see README "Run it"
-   npx next typegen
-   npm run dev                 # Playwright opens the app; it doesn't start it
-   claude                      # approve "playwright" when asked, then run /mcp
-   ```
 
 Before writing `/fix-issue` v2 I took a test screenshot to see where files land ([`skill-iteration.md`](skill-iteration.md)). A relative `filename` such as `docs/hw5/kishan/screenshots/<name>.png` resolves from the repo root. Everything else the server writes goes to its `--output-dir`.
+
+### Setting it up from a fresh clone
+
+I set the server up in my existing clone, not a fresh one. These steps are for anyone starting from scratch:
+
+```bash
+git clone https://github.com/nkaplun/ocarina-coach && cd ocarina-coach
+npm ci --legacy-peer-deps   # see README "Run it"
+npx next typegen
+npm run dev                 # Playwright opens the app; it doesn't start it
+claude                      # approve "playwright" when asked, then run /mcp
+```
+
+A fresh clone has no `.claude/settings.local.json`, so Claude Code should ask for approval, and the server comes only from the committed `.mcp.json`.
 
 ## What it enables
 
