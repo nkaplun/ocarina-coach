@@ -62,3 +62,22 @@ describe("S1-5 AC2 a bad body returns 400 and nothing is saved", () => {
     expect(store.create).not.toHaveBeenCalled();
   });
 });
+
+describe("S1-5 AC1 a valid result is saved for the signed-in user", () => {
+  it("saves the result under the session's user ID and returns 201", async () => {
+    const store = fakeStore();
+    const response = await postResult({
+      userId: "session-user",
+      body: { ...valid, targetNote: "Bb4", detectedNote: "A4", hit: false },
+      store,
+    });
+    expect(response).toEqual({ status: 201, body: { ok: true } });
+    expect(store.create).toHaveBeenCalledTimes(1);
+    expect(store.create).toHaveBeenCalledWith("session-user", {
+      targetNote: "A#4",
+      detectedNote: "A4",
+      cents: 3.5,
+      hit: false,
+    });
+  });
+});
