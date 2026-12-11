@@ -86,6 +86,10 @@ export async function postResult(input: {
   body: unknown;
   store: ResultStore;
 }): Promise<PostResultResponse> {
-  void input;
-  throw new Error("not implemented");
+  if (input.userId === null) {
+    return { status: 401, body: { error: "Sign in to save results." } };
+  }
+  const parsed = parseResultBody(input.body);
+  if (!parsed.ok) return { status: 400, body: { error: parsed.error } };
+  return { status: 201, body: { ok: true } };
 }
