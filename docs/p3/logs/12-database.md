@@ -1749,11 +1749,11 @@ S=/private/tmp/claude-501/s/001970026785/scratchpad; python3 - "$S/export.py" <<
 import sys
 p=sys.argv[1]; s=open(p).read()
 s=s.replace(r'EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")', r'EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b")')
-s=s.replace('    s = HOST.sub("<neon-host>", s)\n', '    s = HOST.sub("<neon-host>", s)\n    s = re.sub(r"\\bxochitlavalos\\b|\\bnkaplun-star\\b", "<other-github-account>", s)\n    s = s.replace("~", "~")\n')
+s=s.replace('    s = HOST.sub("<neon-host>", s)\n', '    s = HOST.sub("<neon-host>", s)\n    s = re.sub(r"\\b<other-account>\\b|\\b<other-account-2>\\b", "<other-github-account>", s)\n    s = s.replace("~", "~")\n')
 s=s.replace('the Neon host and email addresses are redacted.', 'the Neon host, email addresses, home folder and other GitHub logins on this machine are redacted.')
 open(p,"w").write(s)
 EOF
 python3 -I $S/export.py ~/.claude/projects/-Users-nicholas-Documents-NEU-Fall--26-AI-Coding-Projects-Project-3-ocarina-coach/d40debe1-e2f8-42d8-bd2e-7828b2d36a01.jsonl docs/p3/logs/12-database.md
-F=docs/p3/logs/12-database.md; wc -l $F; echo "--- leftover sensitive matches:"; grep -nE "neon\.tech|gmail|nicholaskaplun|xochitl|<other-github-account>|/Users/|npg_|postgresql://[^U]" $F; echo "--- redaction markers:"; grep -noE "<email>|<neon-host>|<other-github-account>" $F | sort | uniq -c | sort -rn | head; echo "--- package specs sample:"; grep -nE "prisma@7.10.1|jest-dom@8.0.0|effect@3" $F | head -5
+F=docs/p3/logs/12-database.md; wc -l $F; echo "--- leftover sensitive matches:"; grep -nE "neon\.tech|gmail|<email-user>|<other-account>|<other-github-account>|/Users/|npg_|postgresql://[^U]" $F; echo "--- redaction markers:"; grep -noE "<email>|<neon-host>|<other-github-account>" $F | sort | uniq -c | sort -rn | head; echo "--- package specs sample:"; grep -nE "prisma@7.10.1|jest-dom@8.0.0|effect@3" $F | head -5
 ```
 
