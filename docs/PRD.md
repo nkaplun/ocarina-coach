@@ -66,7 +66,7 @@ Play through a public-domain song one note at a time.
 
 ### F5. Accounts and progress (P3)
 
-- AC1: Sign in with email (Auth.js).
+- AC1: Sign in with GitHub (Auth.js).
 - AC2: Each completed practice session and song attempt is saved to Postgres.
 - AC3: A progress page shows sessions over time and the notes the learner most often misses.
 
