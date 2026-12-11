@@ -14,6 +14,8 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -33,6 +35,7 @@
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.1",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^4.1.12"
