@@ -1,0 +1,88 @@
+// Database schema for Ocarina Coach (S1-1, issue #12).
+// The connection string comes from DATABASE_URL via prisma.config.ts.
+// User, Account, Session and VerificationToken follow the Auth.js Prisma
+// adapter schema (https://authjs.dev/getting-started/adapters/prisma).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  LEARNER
+  TEACHER
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  /// Null until the user picks learner or teacher on first sign-in (#13).
+  role          Role?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  practiceResults PracticeResult[]
+}
+
+model PracticeResult {
+  id           String   @id @default(cuid())
+  userId       String
+  /// Note names such as "A4" or "C#5". Validated before insert (#16).
+  targetNote   String
+  detectedNote String
+  /// -50..+50, validated before insert (#16).
+  cents        Float
+  hit          Boolean
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
