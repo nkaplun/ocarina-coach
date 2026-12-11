@@ -1,3 +1,4 @@
+import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { readDatabaseUrl } from "@/lib/db/databaseUrl";
@@ -8,7 +9,6 @@ function createClient(): PrismaClient {
   return new PrismaClient({ adapter: new PrismaPg(url.value) });
 }
 
-// Server code only: never import this from a "use client" file.
 // Reuse one client across hot reloads in dev so each edit doesn't open a
 // new connection pool.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
