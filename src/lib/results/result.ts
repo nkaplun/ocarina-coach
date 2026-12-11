@@ -67,3 +67,25 @@ export function parseResultBody(input: unknown): ParseResultBody {
   }
   return { ok: true, value: parsed.data };
 }
+
+/** Saves one result for a user. The Prisma version is in @/lib/db. */
+export type ResultStore = {
+  create(userId: string, result: PracticeResultInput): Promise<void>;
+};
+
+export type PostResultResponse =
+  | { status: 201; body: { ok: true } }
+  | { status: 400 | 401; body: { error: string } };
+
+/**
+ * Handles POST /api/results. `userId` must come from the server session,
+ * never from the request (S1-5 AC3, OWASP A01).
+ */
+export async function postResult(input: {
+  userId: string | null;
+  body: unknown;
+  store: ResultStore;
+}): Promise<PostResultResponse> {
+  void input;
+  throw new Error("not implemented");
+}
