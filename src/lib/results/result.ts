@@ -91,5 +91,6 @@ export async function postResult(input: {
   }
   const parsed = parseResultBody(input.body);
   if (!parsed.ok) return { status: 400, body: { error: parsed.error } };
+  await input.store.create(input.userId, parsed.value);
   return { status: 201, body: { ok: true } };
 }
