@@ -1,5 +1,7 @@
 # Ocarina Coach
 
+[![CI](https://github.com/nkaplun/ocarina-coach/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nkaplun/ocarina-coach/actions/workflows/ci.yml?query=branch%3Amain)
+
 Learn the ocarina with live pitch feedback. Ocarina Coach shows which holes to cover for each note, listens to you play through the microphone, and tells you whether you hit the right note and whether it was in tune.
 
 Built for CS6983 AI Coding (Northeastern, Fall 2026): HW4 (Claude Code workflow + TDD) and a candidate idea for Project 3.
