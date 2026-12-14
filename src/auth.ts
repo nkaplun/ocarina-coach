@@ -11,6 +11,7 @@ import {
   type ProtectedPath,
 } from "@/lib/auth/access";
 import type { Role } from "@/lib/auth/role";
+import { toPublicSession } from "@/lib/auth/publicSession";
 
 // GitHub sign-in (S1-2 AC1). AUTH_SECRET, AUTH_GITHUB_ID and
 // AUTH_GITHUB_SECRET are read from the environment by Auth.js.
@@ -21,10 +22,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [GitHub],
   pages: { newUser: CHOOSE_ROLE_PATH },
   callbacks: {
+    // Build the session field by field: the object Auth.js passes in includes
+    // the DB session row (with the session token) and the full user row.
     session({ session, user }) {
-      session.user.id = user.id;
-      session.user.role = user.role ?? null;
-      return session;
+      return toPublicSession(session, user);
     },
   },
 });

@@ -13,13 +13,21 @@ export type PublicSessionUser = {
  * the session token, so the callback must build its return value field by field.
  */
 export function toPublicSession<E>(
-  _session: { expires: E },
-  _user: {
+  session: { expires: E },
+  user: {
     id: string;
     name?: string | null;
     image?: string | null;
     role?: Role | null;
   },
 ): { expires: E; user: PublicSessionUser } {
-  throw new Error("not implemented");
+  return {
+    expires: session.expires,
+    user: {
+      id: user.id,
+      name: user.name ?? null,
+      image: user.image ?? null,
+      role: user.role ?? null,
+    },
+  };
 }
