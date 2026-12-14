@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PracticeSession } from "@/components/PracticeSession";
+import { SAMPLE_INTERVAL_MS } from "@/components/useMicPitch";
+import { HIT_HOLD_MS } from "@/lib/pitch/constants";
 import { installFakeMic, uninstallFakeMic, type FakeMic } from "@/test/fakeMic";
 
 afterEach(() => {
@@ -187,5 +189,94 @@ describe("F3 AC3 live feedback against the target note (S1-8 AC2)", () => {
     const match = screen.getByLabelText("Match");
     expect(match).toHaveTextContent("Wrong note");
     expect(match).toHaveAttribute("data-match", "wrong");
+  });
+});
+
+/** Lets the fake clock run, firing mic samples on the way. */
+async function advance(durationMs: number) {
+  await act(async () => {
+    vi.advanceTimersByTime(durationMs);
+  });
+}
+
+/**
+ * Samples until a hit: the first in-tune sample starts the hold, and the hit
+ * comes HIT_HOLD_MS after it.
+ */
+const SAMPLES_TO_HIT = HIT_HOLD_MS / SAMPLE_INTERVAL_MS + 1;
+
+describe("F3 AC2 AC4 volume gate and 0.5 s hold on the practice page (S1-8 AC3)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("ignores room noise below the volume gate", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    mic.play({ frequencyHz: 523.25, amplitude: 0.005 }); // RMS ~0.0035
+    await pressStart();
+    await advance(1000);
+
+    expect(screen.getByLabelText("Detected note")).toHaveTextContent("—");
+    expect(screen.getByLabelText("Match")).toHaveTextContent("Play C5");
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
+  });
+
+  it("counts a hit only after the target is held in tune for 0.5 s", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    mic.play({ frequencyHz: 523.25, amplitude: 0.3 });
+    await pressStart();
+
+    await advance(SAMPLE_INTERVAL_MS * (SAMPLES_TO_HIT - 1));
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Hold" })).toHaveAttribute(
+      "aria-valuenow",
+      String(HIT_HOLD_MS - SAMPLE_INTERVAL_MS),
+    );
+
+    await advance(SAMPLE_INTERVAL_MS);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Hit! You held C5 in tune for half a second.",
+    );
+    expect(screen.getByRole("progressbar", { name: "Hold" })).toHaveAttribute(
+      "aria-valuenow",
+      String(HIT_HOLD_MS),
+    );
+  });
+
+  it("never counts a sharp note or a wrong note", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await hear(mic, 532.4); // C5 +30 cents
+    await advance(1000);
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
+
+    await hear(mic, 587.33); // D5
+    await advance(1000);
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
+  });
+
+  it("starts the hold over on Try again and when the target changes", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await hear(mic, 523.25);
+    await advance(1000);
+    expect(screen.getByText(/^Hit!/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
+    await advance(1000);
+    expect(screen.getByText(/^Hit!/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Target note"), {
+      target: { value: "D5" },
+    });
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
+    await advance(1000); // still playing C5
+    expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
   });
 });
