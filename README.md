@@ -1,5 +1,7 @@
 # Ocarina Coach
 
+[![CI](https://github.com/nkaplun/ocarina-coach/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nkaplun/ocarina-coach/actions/workflows/ci.yml?query=branch%3Amain)
+
 **Live app:** https://ocarina-coach-ashen.vercel.app (deploys from `main`; see [docs/p3/deploy.md](docs/p3/deploy.md))
 
 Learn the ocarina with live pitch feedback. Ocarina Coach shows which holes to cover for each note, listens to you play through the microphone, and tells you whether you hit the right note and whether it was in tune.
