@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { detectPitch } from "@/lib/pitch/detectPitch";
 import { describeMicError, type MicError } from "@/lib/practice/micError";
 import { rmsVolume, type AudioSample } from "@/lib/practice/volumeGate";
@@ -37,6 +43,14 @@ export function useMicPitch(
   const [status, setStatus] = useState<MicStatus>({ kind: "idle" });
   const [stream, setStream] = useState<MediaStream | null>(null);
   const emitSample = useEffectEvent(onSample);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const start = useCallback(async () => {
     // Missing on insecure (http) pages and in very old browsers.
@@ -51,7 +65,14 @@ export function useMicPitch(
     }
     setStatus({ kind: "requesting" });
     try {
-      setStream(await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS));
+      const micStream =
+        await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      // The learner left while the prompt was open: release the mic at once.
+      if (!mountedRef.current) {
+        stopTracks(micStream);
+        return;
+      }
+      setStream(micStream);
       setStatus({ kind: "listening" });
     } catch (error) {
       setStatus({ kind: "failed", error: describeMicError(error) });
@@ -69,7 +90,8 @@ export function useMicPitch(
     const context = new AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = BUFFER_SIZE;
-    context.createMediaStreamSource(stream).connect(analyser);
+    const source = context.createMediaStreamSource(stream);
+    source.connect(analyser);
     const buffer = new Float32Array(analyser.fftSize);
 
     const timer = setInterval(() => {
@@ -81,10 +103,19 @@ export function useMicPitch(
       );
     }, SAMPLE_INTERVAL_MS);
 
+    // Runs on Stop (stream becomes null) and when the page unmounts (AC4).
     return () => {
       clearInterval(timer);
+      source.disconnect();
+      stopTracks(stream);
+      void context.close().catch(() => undefined);
     };
   }, [stream]);
 
   return { status, start, stop };
+}
+
+/** Ends the mic stream, which also turns off the browser's recording indicator. */
+function stopTracks(stream: MediaStream): void {
+  for (const track of stream.getTracks()) track.stop();
 }

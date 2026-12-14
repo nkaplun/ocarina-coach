@@ -79,6 +79,12 @@ export function PracticeSession() {
     setHold(INITIAL_HOLD);
   }
 
+  function stopListening() {
+    stop();
+    setReading(NO_READING);
+    setHold(INITIAL_HOLD);
+  }
+
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -113,7 +119,7 @@ export function PracticeSession() {
           Waiting for microphone permission. Answer the prompt in your browser.
         </p>
       ) : status.kind === "listening" ? (
-        <button type="button" onClick={stop} className={BUTTON_CLASS}>
+        <button type="button" onClick={stopListening} className={BUTTON_CLASS}>
           Stop listening
         </button>
       ) : (
