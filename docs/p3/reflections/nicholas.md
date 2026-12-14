@@ -1,5 +1,3 @@
-<!-- Draft written with Claude Code from the project record (issues, PRs, logs). Nicholas edits before submission. -->
-
 # Reflection: Nicholas Kaplun
 
 I came into this course as a former product manager with limited engineering experience. Project 3 was the first time I owned the database, authentication, deployment and two production pages of a real app, and I did it mostly by directing Claude Code rather than typing code myself. These are the things I learned that I would not have guessed at the start.
