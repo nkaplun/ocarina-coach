@@ -1,5 +1,7 @@
 # Ocarina Coach
 
+**Live app:** https://ocarina-coach-ashen.vercel.app (deploys from `main`; see [docs/p3/deploy.md](docs/p3/deploy.md))
+
 Learn the ocarina with live pitch feedback. Ocarina Coach shows which holes to cover for each note, listens to you play through the microphone, and tells you whether you hit the right note and whether it was in tune.
 
 Built for CS6983 AI Coding (Northeastern, Fall 2026): HW4 (Claude Code workflow + TDD) and a candidate idea for Project 3.
@@ -10,13 +12,13 @@ Ocarina pitch depends on breath pressure, so a correct fingering can still sound
 
 ## Status
 
-| Feature | Status |
-|---|---|
-| F1 Fingering chart (`/chart`) | Done: 12-hole Alto C, A4 to F6, SVG drawn from data |
-| F2 Note detection (`src/lib/pitch/`) | Done: frequency to note, cents offset, in-tune check, target match |
-| F3 Live practice (microphone) | Planned |
-| F4 Song lessons (public-domain tunes) | Planned |
-| F5 Accounts and progress (Auth.js + Postgres) | Planned (P3) |
+| Feature                                       | Status                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| F1 Fingering chart (`/chart`)                 | Done: 12-hole Alto C, A4 to F6, SVG drawn from data                |
+| F2 Note detection (`src/lib/pitch/`)          | Done: frequency to note, cents offset, in-tune check, target match |
+| F3 Live practice (microphone)                 | Planned                                                            |
+| F4 Song lessons (public-domain tunes)         | Planned                                                            |
+| F5 Accounts and progress (Auth.js + Postgres) | Planned (P3)                                                       |
 
 ## Stack
 
