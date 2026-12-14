@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "next": "16.4.6",
+    "pitchy": "4.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
