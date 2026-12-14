@@ -111,7 +111,7 @@ Defined in `.claude/settings.json`; scripts in `.claude/hooks/`. They load when 
 | Hook | What it does |
 |---|---|
 | PostToolUse on `Edit\|Write` | `format-on-edit.mjs` runs Prettier on the one file just edited. Never blocks the edit. |
-| Stop | `test-on-stop.mjs` runs `npm test`. On failure it sends the last 60 lines back to Claude, which keeps working. After one retry it lets Claude stop, so it can't loop. |
+| Stop | `test-on-stop.mjs` runs `npm test`. On failure it sends the last 60 lines back to Claude, which keeps working. Skipped when the turn was already sent back once (no loops), when the last commit is a `[red]` step (failing tests are expected), and when `node_modules` is missing. |
 
 - **Markdown is skipped by the format hook.** Prettier rewraps prose and realigns tables, which churns docs (the same reason `npm run format` is never run across the repo). Only code files are formatted: `.ts .tsx .js .jsx .mjs .cjs .mts .cts .json .css`.
 - Because of the format hook, files Claude edits are already formatted; running Prettier on changed files before a commit is still fine.
@@ -124,3 +124,4 @@ Defined in `.claude/settings.json`; scripts in `.claude/hooks/`. They load when 
 | 1.0 | 2026-11-24 | Rewritten against the PRD: added sections, TDD commit format, OWASP notes, PRD import. See `docs/hw4/claude-md-changes.md` |
 | 1.1 | 2026-11-24 | After F1/F2: documented the red-commit stub practice Claude used without a rule, and the commit-format mismatch caused by a prompt overriding this file. Lesson: `/export` before `/clear` (see `docs/hw4/reflection.md`) |
 | 1.2 | 2026-12-11 | Added Hooks section: Prettier on edit (Markdown skipped) and `npm test` on stop (issue #15) |
+| 1.3 | 2026-12-14 | Stop hook allows `[red]` steps and fresh clones, and no longer reruns tests on the retry (PR #26 review) |
