@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { DEFAULT_NOTE_TEXT, FingeringPanel } from "@/components/FingeringPanel";
 import { TuningMeter } from "@/components/TuningMeter";
 import { useMicPitch } from "@/components/useMicPitch";
@@ -19,6 +19,7 @@ import {
   type HoldState,
 } from "@/lib/practice/holdToHit";
 import { readSample, type SampleReading } from "@/lib/practice/readSample";
+import { sendResult, toResultRequest } from "@/lib/results/sendResult";
 
 const parsedDefault = parseNote(DEFAULT_NOTE_TEXT);
 /** C5, the same default note as the fingering chart. */
@@ -41,6 +42,16 @@ const MATCH_CLASS: Record<Match, string> = {
 const BUTTON_CLASS =
   "self-start rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 
+/** What happened to the last hit's result (S1-8 AC5). */
+type SaveState = "none" | "saved" | "signed-out" | "failed";
+
+const SAVE_MESSAGE: Record<SaveState, string> = {
+  none: "",
+  saved: "Saved to your progress.",
+  "signed-out": "Sign in to save your progress.",
+  failed: "Couldn't save this result. Your practice still counts here.",
+};
+
 type PracticeSessionProps = {
   /** Send each hit to POST /api/results (S1-8 AC5). Off by default. */
   saveResults?: boolean;
@@ -48,15 +59,38 @@ type PracticeSessionProps = {
 
 /** Live practice: listens through the mic and gives feedback on a target note (F3). */
 export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
-  void saveResults;
   const [target, setTarget] = useState<Note>(DEFAULT_TARGET);
   const [reading, setReading] = useState<SampleReading>(NO_READING);
   const [hold, setHold] = useState<HoldState>(INITIAL_HOLD);
+  const [saveState, setSaveState] = useState<SaveState>("none");
+  /** Set after a 401: signed-out learners keep practicing, nothing is sent. */
+  const savingStoppedRef = useRef(false);
   const { status, start, stop } = useMicPitch((sample, timestampMs) => {
     setReading(readSample(target, sample));
     // Functional update: samples that arrive in one batch apply in order.
     setHold((previous) => updateHold(previous, target, sample, timestampMs));
   });
+
+  // S1-8 AC5: one result per hit, only when saving is on.
+  const saveHit = useEffectEvent(() => {
+    if (!saveResults || savingStoppedRef.current) return;
+    if (reading.kind !== "note") return;
+    const request = toResultRequest(target, reading.played.note, reading.cents);
+    void sendResult(request).then((outcome) => {
+      if (outcome.ok) {
+        setSaveState("saved");
+      } else if (outcome.reason === "signed-out") {
+        savingStoppedRef.current = true;
+        setSaveState("signed-out");
+      } else {
+        setSaveState("failed");
+      }
+    });
+  });
+
+  useEffect(() => {
+    if (hold.hit) saveHit();
+  }, [hold.hit]);
 
   const targetId = useId();
   const detectedId = useId();
@@ -78,17 +112,18 @@ export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
     if (!parsed.ok) return;
     setTarget(parsed.value);
     setReading(NO_READING);
-    setHold(INITIAL_HOLD);
+    startOver();
   }
 
   function startOver() {
     setHold(INITIAL_HOLD);
+    setSaveState("none");
   }
 
   function stopListening() {
     stop();
     setReading(NO_READING);
-    setHold(INITIAL_HOLD);
+    startOver();
   }
 
   return (
@@ -211,6 +246,12 @@ export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
             {hold.hit
               ? `Hit! You held ${noteLabel(target)} in tune for half a second.`
               : ""}
+          </p>
+          <p
+            aria-live="polite"
+            className="text-sm text-zinc-700 dark:text-zinc-300"
+          >
+            {SAVE_MESSAGE[saveState]}
           </p>
           {hold.hit && (
             <button type="button" onClick={startOver} className={BUTTON_CLASS}>

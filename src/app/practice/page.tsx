@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PracticeSession } from "@/components/PracticeSession";
+import { SAVE_RESULTS_ENABLED } from "@/lib/results/sendResult";
 
 export const metadata: Metadata = {
   title: "Practice · Ocarina Coach",
@@ -17,7 +18,8 @@ export default function PracticePage() {
           note and in tune.
         </p>
       </header>
-      <PracticeSession />
+      {/* Off until #16 is merged and the note format is decided (S1-8 AC5). */}
+      <PracticeSession saveResults={SAVE_RESULTS_ENABLED} />
     </main>
   );
 }

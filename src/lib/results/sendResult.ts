@@ -1,4 +1,8 @@
-import type { Note } from "@/lib/notes";
+import { noteName, type Note } from "@/lib/notes";
+import { MAX_CENTS } from "@/lib/pitch/constants";
+
+/** The results API from #16. */
+const RESULTS_URL = "/api/results";
 
 /**
  * The check for S1-8 AC5: no result is sent until #16 (POST /api/results,
@@ -31,10 +35,16 @@ export function toResultRequest(
   played: Note,
   cents: number,
 ): ResultRequest {
-  void target;
-  void played;
-  void cents;
-  throw new Error("not implemented");
+  const clamped = Math.min(MAX_CENTS, Math.max(-MAX_CENTS, cents));
+  return {
+    // Note names in sharp spelling, as #16 stores them today. If #16 moves
+    // to MIDI numbers, change these two lines and their test.
+    targetNote: noteName(target),
+    detectedNote: noteName(played),
+    // `|| 0` turns -0 into 0.
+    cents: Math.round(clamped * 10) / 10 || 0,
+    hit: true,
+  };
 }
 
 /** Sends one result. Never throws: failures come back as an outcome. */
@@ -42,7 +52,18 @@ export async function sendResult(
   request: ResultRequest,
   fetchFn: typeof fetch = fetch,
 ): Promise<SaveOutcome> {
-  void request;
-  void fetchFn;
-  throw new Error("not implemented");
+  let response: Response;
+  try {
+    response = await fetchFn(RESULTS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    });
+  } catch {
+    return { ok: false, reason: "network" };
+  }
+  if (response.ok) return { ok: true };
+  if (response.status === 401) return { ok: false, reason: "signed-out" };
+  if (response.status === 400) return { ok: false, reason: "rejected" };
+  return { ok: false, reason: "unavailable" };
 }
