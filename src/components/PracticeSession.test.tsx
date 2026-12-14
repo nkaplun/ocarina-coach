@@ -280,3 +280,82 @@ describe("F3 AC2 AC4 volume gate and 0.5 s hold on the practice page (S1-8 AC3)"
     expect(screen.queryByText(/^Hit!/)).not.toBeInTheDocument();
   });
 });
+
+describe("S1-8 AC4 the mic is released on Stop and when leaving the page", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function pressStop() {
+    fireEvent.click(screen.getByRole("button", { name: "Stop listening" }));
+    await settle();
+  }
+
+  it("Stop stops every mic track and closes the AudioContext", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await pressStart();
+    expect(mic.contexts).toHaveLength(1);
+
+    await pressStop();
+    expect(mic.tracks[0].stop).toHaveBeenCalled();
+    expect(mic.contexts[0].close).toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Start listening" }),
+    ).toBeInTheDocument();
+  });
+
+  it("leaving the page stops every mic track and closes the AudioContext", async () => {
+    const mic = installFakeMic();
+    const { unmount } = render(<PracticeSession />);
+    await pressStart();
+
+    unmount();
+    expect(mic.tracks[0].stop).toHaveBeenCalled();
+    expect(mic.contexts[0].close).toHaveBeenCalled();
+  });
+
+  it("stops reading the mic after Stop and clears the display", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await hear(mic, 523.25);
+    expect(screen.getByLabelText("Detected note")).toHaveTextContent("C5");
+
+    await pressStop();
+    mic.play({ frequencyHz: 587.33, amplitude: 0.3 });
+    await advance(500);
+    expect(screen.getByLabelText("Detected note")).toHaveTextContent("—");
+    expect(
+      screen.queryByRole("progressbar", { name: "Hold" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("can start again after Stop, with a fresh stream and AudioContext", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await pressStart();
+    await pressStop();
+    await pressStart();
+
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(2);
+    expect(mic.contexts).toHaveLength(2);
+    expect(mic.contexts[0].close).toHaveBeenCalled();
+    expect(mic.contexts[1].close).not.toHaveBeenCalled();
+  });
+
+  it("stops a stream granted after the page was left, without starting audio", async () => {
+    const mic = installFakeMic({ waitForPermission: true });
+    const { unmount } = render(<PracticeSession />);
+    await pressStart();
+
+    unmount();
+    mic.grant();
+    await settle();
+    expect(mic.tracks).toHaveLength(1);
+    expect(mic.tracks[0].stop).toHaveBeenCalled();
+    expect(mic.contexts).toHaveLength(0);
+  });
+});
