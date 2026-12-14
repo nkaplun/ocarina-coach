@@ -11,7 +11,7 @@ const CHOICES = [
   {
     value: "TEACHER",
     label: "I'm a teacher",
-    detail: "Assign songs and see learners' results.",
+    detail: "See each learner's results by note.",
   },
 ] as const;
 

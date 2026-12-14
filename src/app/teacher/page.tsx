@@ -12,8 +12,7 @@ export default async function TeacherPage() {
     <main className="mx-auto max-w-2xl p-8">
       <h1 className="text-2xl font-semibold">Teacher dashboard</h1>
       <p className="mt-2 text-sm">
-        Signed in as {user.name ?? "you"}. Assigned songs and learner results
-        will show here.
+        Signed in as {user.name ?? "you"}. Learner results will show here.
       </p>
     </main>
   );
