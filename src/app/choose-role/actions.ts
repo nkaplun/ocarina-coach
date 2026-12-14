@@ -28,5 +28,7 @@ export async function chooseRole(formData: FormData): Promise<void> {
     console.warn(`[auth] user ${user.id} tried to change an existing role`);
   }
 
-  redirect(parsed.value === "TEACHER" ? "/teacher" : "/progress");
+  // Redirect by the *stored* role, not the submitted one: /choose-role sends
+  // each user to their own page (PR #23 review S2).
+  redirect("/choose-role");
 }
