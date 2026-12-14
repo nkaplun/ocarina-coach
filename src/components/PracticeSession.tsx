@@ -12,6 +12,12 @@ import {
   parseNote,
   type Note,
 } from "@/lib/notes";
+import { HIT_HOLD_MS } from "@/lib/pitch/constants";
+import {
+  INITIAL_HOLD,
+  updateHold,
+  type HoldState,
+} from "@/lib/practice/holdToHit";
 import { readSample, type SampleReading } from "@/lib/practice/readSample";
 
 const parsedDefault = parseNote(DEFAULT_NOTE_TEXT);
@@ -39,13 +45,19 @@ const BUTTON_CLASS =
 export function PracticeSession() {
   const [target, setTarget] = useState<Note>(DEFAULT_TARGET);
   const [reading, setReading] = useState<SampleReading>(NO_READING);
-  const { status, start, stop } = useMicPitch((sample) => {
+  const [hold, setHold] = useState<HoldState>(INITIAL_HOLD);
+  const { status, start, stop } = useMicPitch((sample, timestampMs) => {
     setReading(readSample(target, sample));
+    // Functional update: samples that arrive in one batch apply in order.
+    setHold((previous) => updateHold(previous, target, sample, timestampMs));
   });
 
   const targetId = useId();
   const detectedId = useId();
   const matchId = useId();
+  const holdId = useId();
+
+  const heldMs = Math.min(hold.heldMs, HIT_HOLD_MS);
 
   const match: Match =
     reading.kind === "none" ? "none" : reading.isRightNote ? "right" : "wrong";
@@ -60,6 +72,11 @@ export function PracticeSession() {
     if (!parsed.ok) return;
     setTarget(parsed.value);
     setReading(NO_READING);
+    setHold(INITIAL_HOLD);
+  }
+
+  function startOver() {
+    setHold(INITIAL_HOLD);
   }
 
   return (
@@ -148,6 +165,48 @@ export function PracticeSession() {
         cents={reading.kind === "note" ? reading.cents : null}
         status={reading.kind === "note" ? reading.status : null}
       />
+
+      {/* F3 AC4: a hit needs the target held in tune for HIT_HOLD_MS. */}
+      {status.kind === "listening" && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <span
+              id={holdId}
+              className="text-sm text-zinc-600 dark:text-zinc-400"
+            >
+              Hold
+            </span>
+            <div
+              role="progressbar"
+              aria-labelledby={holdId}
+              aria-valuemin={0}
+              aria-valuemax={HIT_HOLD_MS}
+              aria-valuenow={heldMs}
+              aria-valuetext={`Held ${(heldMs / 1000).toFixed(2)} of ${HIT_HOLD_MS / 1000} seconds`}
+              className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+            >
+              <div
+                className="h-full bg-green-500"
+                style={{ width: `${(heldMs / HIT_HOLD_MS) * 100}%` }}
+              />
+            </div>
+          </div>
+          {/* Present while listening, so the hit is announced when it appears. */}
+          <p
+            role="status"
+            className="text-lg font-semibold text-green-800 dark:text-green-300"
+          >
+            {hold.hit
+              ? `Hit! You held ${noteLabel(target)} in tune for half a second.`
+              : ""}
+          </p>
+          {hold.hit && (
+            <button type="button" onClick={startOver} className={BUTTON_CLASS}>
+              Try again
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
