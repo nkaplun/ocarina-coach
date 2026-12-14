@@ -41,8 +41,14 @@ const MATCH_CLASS: Record<Match, string> = {
 const BUTTON_CLASS =
   "self-start rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 
+type PracticeSessionProps = {
+  /** Send each hit to POST /api/results (S1-8 AC5). Off by default. */
+  saveResults?: boolean;
+};
+
 /** Live practice: listens through the mic and gives feedback on a target note (F3). */
-export function PracticeSession() {
+export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
+  void saveResults;
   const [target, setTarget] = useState<Note>(DEFAULT_TARGET);
   const [reading, setReading] = useState<SampleReading>(NO_READING);
   const [hold, setHold] = useState<HoldState>(INITIAL_HOLD);

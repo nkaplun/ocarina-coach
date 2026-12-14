@@ -359,3 +359,88 @@ describe("S1-8 AC4 the mic is released on Stop and when leaving the page", () =>
     expect(mic.contexts).toHaveLength(0);
   });
 });
+
+describe("S1-8 AC5 a hit is saved only when saving is on (off until #16)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Replaces fetch for one test; uninstallFakeMic() restores it. */
+  function stubFetch(status: number | "network") {
+    const fetchMock = vi.fn<typeof fetch>(async () => {
+      if (status === "network") throw new TypeError("Failed to fetch");
+      return { status, ok: status >= 200 && status < 300 } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  /** Holds C5 in tune well past the hit, then lets the save settle. */
+  async function hitC5(mic: FakeMic) {
+    await hear(mic, 523.25);
+    await advance(1000);
+    await settle();
+  }
+
+  it("sends nothing by default, while saving is switched off", async () => {
+    const fetchMock = stubFetch(201);
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await hitC5(mic);
+
+    expect(screen.getByText(/^Hit!/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/saved/i)).not.toBeInTheDocument();
+  });
+
+  it("with saving on, sends one result per hit and says it was saved", async () => {
+    const fetchMock = stubFetch(201);
+    const mic = installFakeMic();
+    render(<PracticeSession saveResults />);
+    await hitC5(mic);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/results");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      targetNote: "C5",
+      detectedNote: "C5",
+      cents: expect.any(Number),
+      hit: true,
+    });
+    expect(screen.getByText("Saved to your progress.")).toBeInTheDocument();
+
+    await advance(1000); // still holding the same hit
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("when signed out, practice goes on, nothing is saved, and it stops sending", async () => {
+    const fetchMock = stubFetch(401);
+    const mic = installFakeMic();
+    render(<PracticeSession saveResults />);
+    await hitC5(mic);
+
+    expect(
+      screen.getByText("Sign in to save your progress."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await advance(1000);
+    await settle();
+    expect(screen.getByText(/^Hit!/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps practice working when saving fails", async () => {
+    stubFetch("network");
+    const mic = installFakeMic();
+    render(<PracticeSession saveResults />);
+    await hitC5(mic);
+
+    expect(screen.getByText(/^Hit!/)).toBeInTheDocument();
+    expect(screen.getByText(/couldn't save this result/i)).toBeInTheDocument();
+  });
+});
