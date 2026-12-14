@@ -1,6 +1,8 @@
 import type { Note } from "@/lib/notes";
+import { centsFromNote } from "@/lib/pitch/cents";
+import { checkNote } from "@/lib/pitch/checkNote";
 import type { NoteReading } from "@/lib/pitch/frequencyToNote";
-import type { TuningStatus } from "@/lib/pitch/tuning";
+import { tuningStatus, type TuningStatus } from "@/lib/pitch/tuning";
 import type { AudioSample } from "@/lib/practice/volumeGate";
 
 /** What the practice page shows for one sample. */
@@ -17,7 +19,18 @@ export type SampleReading =
 
 /** Reads one mic sample against the target note (F3 AC3). */
 export function readSample(target: Note, sample: AudioSample): SampleReading {
-  void target;
-  void sample;
-  throw new Error("not implemented");
+  const check = checkNote(target, sample.frequencyHz);
+  if (!check.ok) return { kind: "none" };
+
+  const { played, isRightNote } = check.value;
+  // The meter shows the tuning of the note actually played, like a tuner.
+  // For the right note this equals check.value.cents.
+  const cents = centsFromNote(sample.frequencyHz, played.note);
+  return {
+    kind: "note",
+    played,
+    cents,
+    status: tuningStatus(cents),
+    isRightNote,
+  };
 }

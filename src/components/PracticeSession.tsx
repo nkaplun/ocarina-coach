@@ -1,16 +1,89 @@
 "use client";
 
+import { useId, useState } from "react";
+import { DEFAULT_NOTE_TEXT, FingeringPanel } from "@/components/FingeringPanel";
+import { TuningMeter } from "@/components/TuningMeter";
 import { useMicPitch } from "@/components/useMicPitch";
+import {
+  ALTO_C_NOTES,
+  LOWEST_NOTE,
+  noteLabel,
+  noteName,
+  parseNote,
+  type Note,
+} from "@/lib/notes";
+import { readSample, type SampleReading } from "@/lib/practice/readSample";
+
+const parsedDefault = parseNote(DEFAULT_NOTE_TEXT);
+/** C5, the same default note as the fingering chart. */
+const DEFAULT_TARGET: Note = parsedDefault.ok
+  ? parsedDefault.value
+  : LOWEST_NOTE;
+
+const NO_READING: SampleReading = { kind: "none" };
+
+type Match = "none" | "right" | "wrong";
+
+const MATCH_CLASS: Record<Match, string> = {
+  none: "border-zinc-300 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
+  right:
+    "border-green-400 bg-green-100 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200",
+  wrong:
+    "border-red-400 bg-red-100 text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-200",
+};
 
 const BUTTON_CLASS =
   "self-start rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 
 /** Live practice: listens through the mic and gives feedback on a target note (F3). */
 export function PracticeSession() {
-  const { status, start, stop } = useMicPitch();
+  const [target, setTarget] = useState<Note>(DEFAULT_TARGET);
+  const [reading, setReading] = useState<SampleReading>(NO_READING);
+  const { status, start, stop } = useMicPitch((sample) => {
+    setReading(readSample(target, sample));
+  });
+
+  const targetId = useId();
+  const detectedId = useId();
+  const matchId = useId();
+
+  const match: Match =
+    reading.kind === "none" ? "none" : reading.isRightNote ? "right" : "wrong";
+  const matchText = {
+    none: `Play ${noteLabel(target)}`,
+    right: "Right note",
+    wrong: "Wrong note",
+  }[match];
+
+  function changeTarget(text: string) {
+    const parsed = parseNote(text);
+    if (!parsed.ok) return;
+    setTarget(parsed.value);
+    setReading(NO_READING);
+  }
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <label htmlFor={targetId} className="font-medium">
+          Target note
+        </label>
+        <select
+          id={targetId}
+          value={noteName(target)}
+          onChange={(event) => changeTarget(event.target.value)}
+          className="self-start rounded-md border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+        >
+          {ALTO_C_NOTES.map((note) => (
+            <option key={note} value={noteName(note)}>
+              {noteLabel(note)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <FingeringPanel noteText={noteName(target)} />
+
       {/* F3 AC1: say why before the browser asks. */}
       <p className="text-zinc-700 dark:text-zinc-300">
         To check your playing, Ocarina Coach needs to listen through your
@@ -44,6 +117,37 @@ export function PracticeSession() {
           {status.error.message}
         </p>
       )}
+
+      {/* F3 AC3: detected note, green/red match, and the tuning meter. */}
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <dt
+            id={detectedId}
+            className="text-sm text-zinc-600 dark:text-zinc-400"
+          >
+            Detected note
+          </dt>
+          <dd aria-labelledby={detectedId} className="text-4xl font-semibold">
+            {reading.kind === "note" ? noteLabel(reading.played.note) : "—"}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt id={matchId} className="text-sm text-zinc-600 dark:text-zinc-400">
+            Match
+          </dt>
+          <dd
+            aria-labelledby={matchId}
+            data-match={match}
+            className={`rounded-md border px-4 py-3 text-xl font-semibold ${MATCH_CLASS[match]}`}
+          >
+            {matchText}
+          </dd>
+        </div>
+      </dl>
+      <TuningMeter
+        cents={reading.kind === "note" ? reading.cents : null}
+        status={reading.kind === "note" ? reading.status : null}
+      />
     </section>
   );
 }
