@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PracticeSession } from "@/components/PracticeSession";
-import { installFakeMic, uninstallFakeMic } from "@/test/fakeMic";
+import { installFakeMic, uninstallFakeMic, type FakeMic } from "@/test/fakeMic";
 
 afterEach(() => {
   uninstallFakeMic();
@@ -92,5 +92,100 @@ describe("F3 AC1 explains the mic before asking, handles denial (S1-8 AC1)", () 
     expect(screen.getByRole("alert")).toHaveTextContent(
       /can't use the microphone/i,
     );
+  });
+});
+
+/** Starts listening if needed, then lets the mic hear a steady tone. */
+async function hear(mic: FakeMic, frequencyHz: number) {
+  mic.play({ frequencyHz, amplitude: 0.3 });
+  if (screen.queryByRole("button", { name: "Start listening" })) {
+    await pressStart();
+  }
+  await act(async () => {
+    vi.advanceTimersByTime(200);
+  });
+}
+
+describe("F3 AC3 live feedback against the target note (S1-8 AC2)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows the target note's fingering, C5 by default, and follows the picker", () => {
+    installFakeMic();
+    render(<PracticeSession />);
+
+    expect(screen.getByLabelText("Target note")).toHaveValue("C5");
+    expect(
+      screen.getByRole("img", { name: /^C5 fingering/ }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Target note"), {
+      target: { value: "A#4" },
+    });
+    expect(
+      screen.getByRole("img", { name: /^A#4 \/ Bb4 fingering/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no note and a neutral match before anything is heard", () => {
+    installFakeMic();
+    render(<PracticeSession />);
+
+    expect(screen.getByLabelText("Detected note")).toHaveTextContent("—");
+    const match = screen.getByLabelText("Match");
+    expect(match).toHaveTextContent("Play C5");
+    expect(match).toHaveAttribute("data-match", "none");
+    expect(screen.getByRole("meter", { name: "Tuning" })).toHaveAttribute(
+      "aria-valuetext",
+      "No note",
+    );
+  });
+
+  it("shows the note it hears, in tune, as a green match", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await hear(mic, 523.25);
+
+    expect(screen.getByLabelText("Detected note")).toHaveTextContent("C5");
+    expect(screen.getByRole("meter", { name: "Tuning" })).toHaveAttribute(
+      "aria-valuetext",
+      expect.stringMatching(/^In tune/),
+    );
+    const match = screen.getByLabelText("Match");
+    expect(match).toHaveTextContent("Right note");
+    expect(match).toHaveAttribute("data-match", "right");
+  });
+
+  it("moves the meter to sharp and to flat", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+
+    await hear(mic, 532.4); // C5 +30 cents
+    expect(screen.getByRole("meter", { name: "Tuning" })).toHaveAttribute(
+      "aria-valuetext",
+      expect.stringMatching(/^Sharp/),
+    );
+
+    await hear(mic, 514.24); // C5 -30 cents
+    expect(screen.getByRole("meter", { name: "Tuning" })).toHaveAttribute(
+      "aria-valuetext",
+      expect.stringMatching(/^Flat/),
+    );
+    expect(screen.getByLabelText("Match")).toHaveTextContent("Right note");
+  });
+
+  it("shows a wrong note as a red match", async () => {
+    const mic = installFakeMic();
+    render(<PracticeSession />);
+    await hear(mic, 587.33); // D5
+
+    expect(screen.getByLabelText("Detected note")).toHaveTextContent("D5");
+    const match = screen.getByLabelText("Match");
+    expect(match).toHaveTextContent("Wrong note");
+    expect(match).toHaveAttribute("data-match", "wrong");
   });
 });
