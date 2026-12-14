@@ -1,0 +1,7 @@
+# Prettier also skips everything in .gitignore.
+
+# Markdown is hand-written prose and tables; session logs are verbatim exports.
+*.md
+
+# Write-ups, logs, screenshots and Playwright snapshot records.
+docs/
