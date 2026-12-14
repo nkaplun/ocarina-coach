@@ -22,3 +22,9 @@ Blocked: Nothing. Waiting on Kishan's review of PR #22. Until #21 is fixed, `npm
 Done: All 5 of my Sprint 1 issues are built and in review. #13 GitHub sign-in with learner/teacher roles (PR #23; role picker and learner 403 checked by hand). #14 Vercel: production at https://ocarina-coach-ashen.vercel.app, preview link on every PR, previews made public (PR #25). #15 hooks: Prettier on edit, `npm test` on stop, both shown firing live (PR #26). #16 `POST /api/results` built test-first in a separate worktree; signed-in save returns 201 and the row shows in Neon (PR #27). Opened #24 for a real home page.
 Next: Fri: review Kishan's PRs (#17 CI, #18 Gitleaks, #19 practice page) with C.L.E.A.R.; merge in order #22, #23, then #27; start Sprint 2 items (progress page, teacher page, home page #24).
 Blocked: Nothing. PRs #22, #23, #25, #26, #27 are waiting for review. GitHub sign-in doesn't work on Vercel preview links yet (each preview has its own address), so signed-in checks are done locally for now.
+
+### 2026-12-14 - Nicholas
+Done: Read Kishan's C.L.E.A.R. reviews of #22, #23, #25, #26 and fixed every blocking item: cleaned the leaked names out of the #12 and #14 logs' history, fixed the session-token leak in #23 test-first, re-scoped #13 AC4, added migrations and preview-database notes to deploy.md, made the stop hook allow `[red]` steps. Reviewed and approved Kishan's CI PR (#29). Ran the Sprint 1 retro.
+Next: Sprint 2 (see sprint-2.md).
+Blocked: Nothing. The four rewritten branches need one force push, which only a person can run.
+
