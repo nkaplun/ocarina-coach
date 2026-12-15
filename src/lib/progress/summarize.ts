@@ -1,3 +1,4 @@
+import { IN_TUNE_CENTS } from "@/lib/pitch/constants";
 import { parseNote } from "@/lib/notes";
 
 /** One saved practice result, as read from the database. */
@@ -54,8 +55,11 @@ export const MOST_MISSED_LIMIT = 3;
 export function missTendency(
   missCents: readonly number[],
 ): MissTendency | null {
-  void missCents;
-  return null; // stub: red step, no logic yet
+  if (missCents.length === 0) return null;
+  const avgCents = oneDecimal(average(missCents));
+  if (avgCents > IN_TUNE_CENTS) return { direction: "sharp", avgCents };
+  if (avgCents < -IN_TUNE_CENTS) return { direction: "flat", avgCents };
+  return null;
 }
 
 /** Summary for the progress page (#30, PRD F5 AC3). Pure. */
