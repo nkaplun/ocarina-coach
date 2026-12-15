@@ -68,11 +68,12 @@ jobs:
             2. Read CLAUDE.md and docs/PRD.md for the project's rules and the
                acceptance criteria (ACs). Read any changed file you need for
                context.
-            3. Check the AI disclosure. The last non-empty line of the PR body
-               must follow this format from docs/p3/PLAN.md:
+            3. Check the AI disclosure. The PR body must end with a line in
+               this format from docs/p3/PLAN.md:
                AI disclosure: ~X% AI-generated | Tool: Claude Code (model) | Human review: <what you checked>
+               Only a "Generated with Claude Code" footer line may follow it.
                Report one of: Present (quote it), Malformed (quote it and name
-               the missing part), or Missing.
+               the missing or misplaced part), or Missing.
             4. Post the review with exactly this command shape, so the body is
                passed literally:
                gh pr comment ${{ github.event.pull_request.number }} --body-file - <<'EOF'
