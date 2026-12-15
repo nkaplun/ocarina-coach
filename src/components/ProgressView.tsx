@@ -20,7 +20,7 @@ export function ProgressView({ summary }: { summary: ProgressSummary }) {
     return (
       <p className="mt-6">
         No practice saved yet.{" "}
-        <Link href="/chart" className="underline">
+        <Link href="/practice" className="underline">
           Pick a note to practice
         </Link>{" "}
         and your results will show up here.

@@ -55,6 +55,9 @@ export function HomeView({ user }: { user: HomeUser }) {
         <Link href="/chart" className={linkClass}>
           Open the fingering chart
         </Link>
+        <Link href="/practice" className={linkClass}>
+          Practice with your microphone
+        </Link>
         <NextStep user={user} />
       </div>
     </main>
