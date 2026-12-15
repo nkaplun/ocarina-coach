@@ -22,13 +22,13 @@ Ocarina Coach is a browser app for beginners on a **12-hole Alto C ocarina (A4â€
 |---|---|---|
 | Framework | Next.js 16 App Router, React 19, TypeScript strict | Newer than training data; read `node_modules/next/dist/docs/` first (see AGENTS.md) |
 | Styling | Tailwind CSS v4 | CSS-first config in `src/app/globals.css`; there is no `tailwind.config.js` |
-| Pitch detection | Web Audio API + `pitchy` | Added with the practice page (#19); `npm install` needs approval |
+| Pitch detection | Web Audio API + `pitchy` 4.1.0 | Hook `src/components/useMicPitch.ts`, detector `src/lib/pitch/detectPitch.ts` (#19) |
 | Auth | Auth.js v5 (`next-auth` beta), GitHub provider, database sessions | `src/auth.ts`; role picked once on first sign-in |
 | Database | Neon Postgres + Prisma 7 (`@prisma/adapter-pg`) | Schema `prisma/schema.prisma`; client `src/lib/db/client.ts` (`server-only`); migrations run by hand, see `docs/p3/deploy.md` |
 | Validation | zod 4 | Request schemas live in `src/lib/` next to the logic |
 | Tests | Vitest 4, jsdom, Testing Library, jest-dom | Config: `vitest.config.mts`, `vitest.setup.ts` |
 | Hosting | Vercel (preview per branch, production from `main`) | Gives HTTPS, which `getUserMedia` requires outside localhost |
-| CI | GitHub Actions `.github/workflows/ci.yml` | ESLint, Prettier, Typecheck, Vitest, npm audit (#17) |
+| CI | GitHub Actions `.github/workflows/ci.yml`, `ai-review.yml` | ESLint, Prettier, Typecheck, Vitest, npm audit (#17), Build (#39); advisory AI review (#37) |
 
 ```bash
 npm run dev            # http://localhost:3000
@@ -118,7 +118,7 @@ Defined in `.claude/settings.json`; scripts in `.claude/hooks/`. They load when 
 | PostToolUse on `Edit\|Write` | `format-on-edit.mjs` runs Prettier on the one file just edited. Never blocks the edit. |
 | Stop | `test-on-stop.mjs` runs `npm test`. On failure it sends the last 60 lines back to Claude, which keeps working. Skipped when the turn was already sent back once (no loops), when the last commit is a `[red]` step (failing tests are expected), and when `node_modules` is missing. |
 
-- **Markdown is skipped by the format hook.** Prettier rewraps prose and realigns tables, which churns docs (the same reason `npm run format` is never run across the repo). Only code files are formatted: `.ts .tsx .js .jsx .mjs .cjs .mts .cts .json .css`.
+- **Markdown is skipped by the format hook.** Prettier rewraps prose and realigns tables, which churns docs (the same reason `.prettierignore` skips `*.md` and `docs/`). Only code files are formatted: `.ts .tsx .js .jsx .mjs .cjs .mts .cts .json .css`.
 - Because of the format hook, files Claude edits are already formatted; running Prettier on changed files before a commit is still fine.
 
 ## Rules changelog
@@ -131,3 +131,4 @@ Defined in `.claude/settings.json`; scripts in `.claude/hooks/`. They load when 
 | 1.2 | 2026-12-11 | Added Hooks section: Prettier on edit (Markdown skipped) and `npm test` on stop (issue #15) |
 | 1.3 | 2026-12-14 | Stop hook allows `[red]` steps and fresh clones, and no longer reruns tests on the retry (PR #26 review) |
 | 2.0 | 2026-12-14 | P3 rewrite: real stack (GitHub sign-in, Neon + Prisma, zod, CI), decisions 9-12 from the Sprint 1 reviews, OWASP and workflow rules moved to imported files (`docs/claude/`) |
+| 2.1 | 2026-12-15 | Practice page and AI review in the stack table; Build job; stacked-PR retarget rule in `workflow.md` (PR #43); Prettier note fixed (PR #26 review) |

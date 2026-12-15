@@ -10,14 +10,14 @@ Nicholas Kaplun and Kishan Kumar · CS6983 AI Coding · Fall 2026
 | **Blog post** | TODO: add link |
 | **Reflections** | [Nicholas](reflections/nicholas.md) · [Kishan](reflections/kishan.md) |
 
-Rows marked **pending** are in progress on Monday Dec 15 and get their link when the PR merges.
+Rows marked **pending** were not finished by the deadline.
 
 ## Application
 
 | Requirement | Evidence |
 |---|---|
 | Real problem, new idea | [PRD](../PRD.md), [proposal scope in PLAN.md](PLAN.md) |
-| 2+ user roles | Learner and teacher, picked once at first sign-in: #13 / PR #23. Learner progress #30 / PR #32, teacher view #31 / PR #33 |
+| 2+ user roles | Learner and teacher, picked once at first sign-in: #13 / PR #23. Learner progress #30 / PR #32, teacher view #31 / PR #33 (landed on `main` via PR #43) |
 | Deployed, public URL | Vercel, production from `main`, preview per PR: [deploy.md](deploy.md), #14 / PR #25 |
 | Next.js full stack, Postgres, auth | Next.js 16 App Router; Neon Postgres + Prisma 7 (#12 / PR #22); Auth.js v5 with GitHub (#13 / PR #23) |
 | Architecture diagram | [README → Architecture](../../README.md#architecture) (Mermaid) |
@@ -31,33 +31,34 @@ Rows marked **pending** are in progress on Monday Dec 15 and get their link when
 | Auto-memory | [evidence/auto-memory.md](evidence/auto-memory.md) |
 | Conventions, architecture decisions, testing strategy | CLAUDE.md sections "Architecture decisions" (1-12), "Coding conventions", "Testing strategy (TDD)" |
 | 2+ skills, one iterated v1 → v2 | [`/fix-issue`](../../.claude/skills/fix-issue/SKILL.md) and [`/add-feature`](../../.claude/skills/add-feature/SKILL.md), each with `history/SKILL.v1.md`; iteration notes: [docs/hw5/skill-iteration.md](../hw5/skill-iteration.md), [docs/hw5/kishan/skill-iteration.md](../hw5/kishan/skill-iteration.md) |
-| Skill usage by the team | `/fix-issue` drove #12, #13, #14, #15, #16 ([logs/](logs/)) and Kishan's #3, #9, #21, #17 |
+| Skill usage by the team | `/fix-issue` drove #12, #13, #14, #15, #16 ([logs/](logs/)) and Kishan's #3, #9, #21, #17, #19, #37 |
 | 2+ hooks (PostToolUse + quality) | [.claude/settings.json](../../.claude/settings.json), [.claude/hooks/](../../.claude/hooks/): Prettier on edit, tests on stop. Firing live: [evidence/hooks-log.md](evidence/hooks-log.md). #15 / PR #26 |
 | MCP server via .mcp.json | [.mcp.json](../../.mcp.json) (Playwright). Use: [docs/hw5/mcp-demo-report.md](../hw5/mcp-demo-report.md), #13 and #14 screenshots in [evidence/](evidence/) |
 | Sub-agent | **pending** #36: `.claude/agents/security-reviewer.md` with one logged run |
 | Parallel development with worktrees | #16 built in its own worktree while #15 was open: [evidence/issue-16-worktree-list.md](evidence/issue-16-worktree-list.md); parallel branches `feat/15-claude-hooks`, `feat/16-save-results`, `feat/17-ci-workflow` |
-| Writer/reviewer + C.L.E.A.R. on 2+ PRs | Kishan's reviews on PR #22, #23, #25, #26; Nicholas's review on PR #29 |
+| Writer/reviewer + C.L.E.A.R. on 2+ PRs | Kishan's reviews on PR #22, #23, #25, #26, #27, #32, #33, #34; Nicholas's reviews on PR #29, #41, #42 |
 | AI disclosure in PRs | Last line of every PR description since #22 |
 
 ## Testing and TDD
 
 | Requirement | Evidence |
 |---|---|
-| Red → green for 3+ features | `git log --oneline --grep "\[red\]"`: #12 DATABASE_URL, #13 sign-in and roles (5 pairs), #16 save results (3 pairs), #23 B1 session fix, #30 progress (2 pairs), #31 teacher (2 pairs), #24 home; F1/F2 from HW4 |
-| Unit + integration tests (Vitest) | 281 tests at submission; route handler and stores tested with fakes |
+| Red → green for 3+ features | `git log --oneline --grep "\[red\]"`: #12 DATABASE_URL, #13 sign-in and roles (5 pairs), #16 save results (3 pairs), #23 B1 session fix, #30 progress (3 pairs, one from review), #31 teacher (3 pairs), #24 home (2 pairs), #19 live practice (9 pairs); F1/F2 from HW4. 39 `[red]` commits on `main` |
+| Unit + integration tests (Vitest) | 393 tests at submission; route handler and stores tested with fakes; the practice page is tested with a fake microphone that plays generated sine waves (`src/test/fakeMic.ts`) |
 | E2E (Playwright) | **pending** #35 |
-| 70%+ coverage | 92.7% lines, 91.9% statements over `src/lib` and `src/components` (`npm run coverage`) |
+| 70%+ coverage | 96.3% lines, 95.3% statements over `src/lib` and `src/components` (`npm run coverage`) |
 
 ## CI/CD and security
 
 | Stage | Where |
 |---|---|
 | Lint (ESLint + Prettier) | [ci.yml](../../.github/workflows/ci.yml) jobs ESLint, Prettier (#17 / PR #29) |
+| Build | ci.yml job Build, `next build` with a placeholder `DATABASE_URL` (#39 / PR #40) |
 | Type checking | ci.yml job Typecheck |
 | Unit and integration tests | ci.yml job Vitest |
 | E2E tests | **pending** #35 |
 | Security scan | ci.yml job npm audit |
-| AI PR review | **pending** #37 |
+| AI PR review | [ai-review.yml](../../.github/workflows/ai-review.yml) (#37 / PR #42); bot comment: [evidence/ai-review.md](evidence/ai-review.md) |
 | Preview deploy | Vercel GitHub integration: preview link on every PR ([deploy.md](deploy.md)) |
 | Production deploy on merge | Vercel GitHub integration: `main` → production |
 

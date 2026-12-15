@@ -13,6 +13,8 @@
   `AI disclosure: ~X% AI-generated | Tool: Claude Code (model) | Human review: <what was checked>`
 - **Writer/reviewer:** the author's Claude session writes the PR; the other partner reviews it in a fresh Claude session and posts the review as a PR comment with **C.L.E.A.R.** headings: Context, Logic, Evidence, Architecture, Risk. The human reviewer reads it, adds their own notes, and approves.
 - Merge with a merge commit, never squash, so `[red]` → `[green]` commits stay in `main`'s history.
+- **Stacked PRs:** after the bottom PR merges, change the next PR's base to `main` before merging it. GitHub does not do this while the old base branch exists. (Sprint 2 lesson: #33 and #34 merged into their base branches, and PR #43 had to land them on `main`.)
+- A page that reads the session must render per request (`export const instant = false`). The CI Build job catches a missing one (#39).
 - CI must pass (ESLint, Prettier, Typecheck, Vitest, npm audit). Vercel posts a preview link on every PR.
 
 ## Session logs
