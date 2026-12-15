@@ -1,11 +1,13 @@
 import type { LearnerSummary } from "@/lib/progress/learners";
 import type { NoteStats } from "@/lib/progress/summarize";
 
+/** Same misses-only lean as the progress page, so the two can't disagree. */
 function missLabel(n: NoteStats): string {
   const misses = `${n.misses} ${n.misses === 1 ? "miss" : "misses"}`;
-  if (n.avgCents > 0) return `${n.note} (${misses}, usually sharp)`;
-  if (n.avgCents < 0) return `${n.note} (${misses}, usually flat)`;
-  return `${n.note} (${misses})`;
+  const lean = n.missTendency;
+  return lean === null
+    ? `${n.note} (${misses})`
+    : `${n.note} (${misses}, usually ${lean.direction})`;
 }
 
 /** Every learner's results by note (#31). Names only, no emails (AC2). */
@@ -18,7 +20,7 @@ export function TeacherView({
     return (
       <p className="mt-6">
         No learner has saved practice yet. Results appear here as soon as a
-        signed-in learner hits a note.
+        signed-in learner saves a practice result.
       </p>
     );
   }

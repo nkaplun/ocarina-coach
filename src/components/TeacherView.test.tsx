@@ -36,6 +36,32 @@ describe("#31 AC1 teacher sees each learner's results by note", () => {
     expect(rows[1]).toHaveTextContent("No misses yet");
   });
 
+  it("labels the lean of the misses only, like the progress page (#33 review R2)", () => {
+    render(
+      <TeacherView
+        learners={summarizeLearners([
+          {
+            id: "u3",
+            name: "Cy",
+            results: [
+              row("A4", true, -12),
+              row("A4", true, -12),
+              row("A4", true, -12),
+              row("A4", false, 30),
+              row("C5", false, 1),
+            ],
+          },
+        ])}
+      />,
+    );
+    const row0 = within(screen.getByRole("table", { name: "Learners" }))
+      .getAllByRole("row")
+      .slice(1)[0];
+    expect(row0).toHaveTextContent("A4 (1 miss, usually sharp)");
+    expect(row0).toHaveTextContent("C5 (1 miss)");
+    expect(row0).not.toHaveTextContent("C5 (1 miss, usually");
+  });
+
   it("explains when no learner has practiced yet", () => {
     render(<TeacherView learners={[]} />);
     expect(
