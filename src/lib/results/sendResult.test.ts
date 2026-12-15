@@ -24,8 +24,8 @@ function reply(status: number): Response {
 }
 
 describe("S1-8 AC5 sending an attempt to POST /api/results", () => {
-  it("is switched off until #16 is merged and the note format is decided", () => {
-    expect(SAVE_RESULTS_ENABLED).toBe(false);
+  it("is switched on now that #16 (PR #27) is on main", () => {
+    expect(SAVE_RESULTS_ENABLED).toBe(true);
   });
 
   it("builds the request for a hit with sharp note names and cents to 0.1", () => {
