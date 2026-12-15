@@ -1,6 +1,6 @@
 # Project 3 submission: Ocarina Coach
 
-Nicholas Kaplun and Kishan Kumar Selvakumar Anandraj · CS6983 AI Coding · Fall 2026
+Nicholas Kaplun and Kishan Kumar · CS6983 AI Coding · Fall 2026
 
 | | |
 |---|---|

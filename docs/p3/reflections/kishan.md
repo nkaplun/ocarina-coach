@@ -1,3 +1,3 @@
-# Reflection: Kishan Kumar Selvakumar Anandraj
+# Reflection: Kishan Kumar
 
 To be added by Kishan.
