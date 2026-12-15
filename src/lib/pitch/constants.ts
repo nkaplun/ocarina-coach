@@ -28,3 +28,8 @@ export const RANGE_MARGIN_CENTS = 100;
 export const MIN_VOLUME_RMS = 0.01;
 /** A note counts as "hit" once held in tune this long without a break (F3 AC4). */
 export const HIT_HOLD_MS = 500;
+/**
+ * A sound carries on through gaps up to this long (three 50 ms mic samples),
+ * so one dropped reading doesn't split a note into two attempts (S1-8 AC5).
+ */
+export const SOUND_GAP_MS = 150;
