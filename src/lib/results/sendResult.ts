@@ -40,7 +40,7 @@ export function toResultRequest(outcome: AttemptOutcome): ResultRequest {
     detectedNote: noteName(outcome.played),
     // `|| 0` turns -0 into 0.
     cents: Math.round(clamped * 10) / 10 || 0,
-    hit: true,
+    hit: outcome.hit,
   };
 }
 
