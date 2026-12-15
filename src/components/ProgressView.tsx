@@ -5,10 +5,13 @@ function percent(rate: number): string {
   return `${Math.round(rate * 100)}%`;
 }
 
+/** Lean of the misses only (#32 review R1); hits can't flip it. */
 function tendency(n: NoteStats): string {
-  if (n.avgCents > 0) return `usually sharp (+${n.avgCents} cents)`;
-  if (n.avgCents < 0) return `usually flat (${n.avgCents} cents)`;
-  return "on pitch on average";
+  const lean = n.missTendency;
+  if (lean === null) return "no clear sharp or flat pattern";
+  return lean.direction === "sharp"
+    ? `usually sharp (+${lean.avgCents} cents)`
+    : `usually flat (${lean.avgCents} cents)`;
 }
 
 /** The learner's progress (#30, PRD F5 AC3). Presentational only. */
@@ -17,7 +20,7 @@ export function ProgressView({ summary }: { summary: ProgressSummary }) {
     return (
       <p className="mt-6">
         No practice saved yet.{" "}
-        <Link href="/chart" className="underline">
+        <Link href="/practice" className="underline">
           Pick a note to practice
         </Link>{" "}
         and your results will show up here.

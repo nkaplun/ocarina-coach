@@ -28,6 +28,13 @@ describe("#24 AC2 links for each kind of visitor", () => {
     ).toHaveAttribute("href", "/chart");
   });
 
+  it("links everyone to live practice (#24 AC2, after #41)", () => {
+    render(<HomeView user={null} />);
+    expect(
+      screen.getByRole("link", { name: /practice with your microphone/i }),
+    ).toHaveAttribute("href", "/practice");
+  });
+
   it("asks signed-out visitors to sign in to save progress", () => {
     render(<HomeView user={null} />);
     expect(screen.getByText(/Sign in with GitHub/)).toBeInTheDocument();

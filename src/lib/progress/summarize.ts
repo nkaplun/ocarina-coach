@@ -1,3 +1,4 @@
+import { IN_TUNE_CENTS } from "@/lib/pitch/constants";
 import { parseNote } from "@/lib/notes";
 
 /** One saved practice result, as read from the database. */
@@ -15,7 +16,15 @@ export type NoteStats = {
   misses: number;
   /** 0..1 */
   hitRate: number;
-  /** Signed average, one decimal: negative means usually flat. */
+  /** Signed average over every attempt, one decimal. */
+  avgCents: number;
+  /** Which way the misses lean; null when there are none or no clear lean. */
+  missTendency: MissTendency | null;
+};
+
+export type MissTendency = {
+  direction: "sharp" | "flat";
+  /** Signed average over misses only, one decimal. */
   avgCents: number;
 };
 
@@ -38,6 +47,21 @@ export type ProgressSummary = {
 
 export const MOST_MISSED_LIMIT = 3;
 
+/**
+ * Sharp or flat lean of a note's misses (#32 review R1). Uses misses only,
+ * so in-tune hits can't flip the answer, and an average inside the in-tune
+ * band (±IN_TUNE_CENTS) is no lean at all. Pure.
+ */
+export function missTendency(
+  missCents: readonly number[],
+): MissTendency | null {
+  if (missCents.length === 0) return null;
+  const avgCents = oneDecimal(average(missCents));
+  if (avgCents > IN_TUNE_CENTS) return { direction: "sharp", avgCents };
+  if (avgCents < -IN_TUNE_CENTS) return { direction: "flat", avgCents };
+  return null;
+}
+
 /** Summary for the progress page (#30, PRD F5 AC3). Pure. */
 export function summarizeResults(rows: readonly ResultRow[]): ProgressSummary {
   const attempts = rows.length;
@@ -46,7 +70,7 @@ export function summarizeResults(rows: readonly ResultRow[]): ProgressSummary {
   const days = new Map<string, DayStats>();
   const notes = new Map<
     string,
-    { hits: number; misses: number; cents: number[] }
+    { hits: number; misses: number; cents: number[]; missCents: number[] }
   >();
   for (const r of rows) {
     const date = r.createdAt.toISOString().slice(0, 10);
@@ -55,9 +79,17 @@ export function summarizeResults(rows: readonly ResultRow[]): ProgressSummary {
     if (r.hit) day.hits += 1;
     days.set(date, day);
 
-    const note = notes.get(r.targetNote) ?? { hits: 0, misses: 0, cents: [] };
+    const note = notes.get(r.targetNote) ?? {
+      hits: 0,
+      misses: 0,
+      cents: [],
+      missCents: [],
+    };
     if (r.hit) note.hits += 1;
-    else note.misses += 1;
+    else {
+      note.misses += 1;
+      note.missCents.push(r.cents);
+    }
     note.cents.push(r.cents);
     notes.set(r.targetNote, note);
   }
@@ -70,6 +102,7 @@ export function summarizeResults(rows: readonly ResultRow[]): ProgressSummary {
       misses: n.misses,
       hitRate: rate(n.hits, n.hits + n.misses),
       avgCents: oneDecimal(average(n.cents)),
+      missTendency: missTendency(n.missCents),
     }))
     .sort((a, b) => pitchOf(a.note) - pitchOf(b.note));
 

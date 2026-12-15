@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { summarizeResults, type ResultRow } from "@/lib/progress/summarize";
+import {
+  missTendency,
+  summarizeResults,
+  type ResultRow,
+} from "@/lib/progress/summarize";
 
 function row(
   targetNote: string,
@@ -69,6 +73,7 @@ describe("#30 AC3 notes most often missed", () => {
       misses: 1,
       hitRate: 0.5,
       avgCents: -15.5,
+      missTendency: { direction: "flat", avgCents: -21 },
     });
   });
 
@@ -99,5 +104,50 @@ describe("#30 AC3 notes most often missed", () => {
   it("leaves out notes that were never missed", () => {
     const s = summarizeResults([row("E5", true, 0), row("F5", true, 1)]);
     expect(s.mostMissed).toEqual([]);
+  });
+});
+
+describe("#30 AC3 sharp or flat lean of the misses (#32 review R1)", () => {
+  it("uses misses only, so in-tune hits can't flip it", () => {
+    const s = summarizeResults([
+      row("A4", true, -12),
+      row("A4", true, -12),
+      row("A4", true, -12),
+      row("A4", false, 30),
+    ]);
+    expect(s.mostMissed[0].missTendency).toEqual({
+      direction: "sharp",
+      avgCents: 30,
+    });
+  });
+
+  it("reports flat when the misses average below the in-tune band", () => {
+    expect(missTendency([-20, -31])).toEqual({
+      direction: "flat",
+      avgCents: -25.5,
+    });
+  });
+
+  it("reports no lean when the misses average inside the in-tune band", () => {
+    const s = summarizeResults([row("C5", false, 1), row("C5", true, -0.8)]);
+    expect(s.mostMissed[0].missTendency).toBeNull();
+    expect(missTendency([15])).toBeNull();
+    expect(missTendency([-15])).toBeNull();
+    expect(missTendency([30, -30])).toBeNull();
+  });
+
+  it("starts just outside the band", () => {
+    expect(missTendency([15.1])).toEqual({
+      direction: "sharp",
+      avgCents: 15.1,
+    });
+    expect(missTendency([-15.1])).toEqual({
+      direction: "flat",
+      avgCents: -15.1,
+    });
+  });
+
+  it("is null with no misses", () => {
+    expect(missTendency([])).toBeNull();
   });
 });
