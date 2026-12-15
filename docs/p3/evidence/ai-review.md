@@ -29,7 +29,7 @@ From the run log:
 | R1 | The PR body promises `docs/p3/evidence/ai-review.md`, which wasn't in the PR yet | Added by this commit |
 | R2 | The disclosure line says "Line-by-line review pending" | Kishan's human review; he updates the line |
 | S1 | Every push adds a new comment; try `gh pr comment --edit-last` | Follow-up. With `GITHUB_TOKEN` the comment author is `github-actions[bot]`, so `--edit-last` needs testing first |
-| S2 | `Bash(gh pr comment:*)` allows any flags, such as `--body-file <runner file>` | Follow-up. Low risk: no tool can read secrets, and the token is scoped to this job |
+| S2 | `Bash(gh pr comment:*)` allows any flags, such as `--body-file <runner file>` | **Fixed** in `d5a1a9d` (Nicholas): the allow rule is now `gh pr comment <this PR> --body-file -`, stdin only. The review run on that commit still posted its comment, so the tighter rule works |
 | S3 | The review reads the PR's own `CLAUDE.md` and `docs/PRD.md`, which a PR could edit to steer it | Follow-up. Advisory only, and both authors have write access |
 | Context | "I couldn't read issue #37" | Expected: `gh issue view` is not in the allow list. Adding `Bash(gh issue view:*)` is a possible follow-up |
 

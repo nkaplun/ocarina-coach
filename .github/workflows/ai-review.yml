@@ -45,11 +45,11 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Manual permission mode: only reads and the three gh commands run.
+          # The comment is pinned to this PR and stdin: no --body-file <path>,
+          # so a prompt-injected PR can't post a runner file (PR #42 R1).
           claude_args: |
             --permission-mode default
             --max-turns 30
-            # Comment pinned to this PR and stdin only: no --body-file <path>,
-            # so a prompt-injected PR can't post a runner file (PR #42 R1).
             --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment ${{ github.event.pull_request.number }} --body-file -:*)"
             --disallowedTools "Edit,Write,NotebookEdit,Bash(git push:*)"
           prompt: |
