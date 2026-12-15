@@ -55,6 +55,21 @@ describe("#30 AC3 notes most often missed", () => {
     expect(items[1]).toHaveTextContent("usually flat");
   });
 
+  it("says when the misses lean neither sharp nor flat (#32 review R1)", () => {
+    render(
+      <ProgressView
+        summary={summarizeResults([
+          row("C5", false, 1, "2026-12-13T10:00:00Z"),
+          row("C5", true, -0.8, "2026-12-13T10:01:00Z"),
+        ])}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Notes you miss most" });
+    const item = within(list).getByRole("listitem");
+    expect(item).toHaveTextContent("no clear sharp or flat pattern");
+    expect(item).not.toHaveTextContent("usually");
+  });
+
   it("has a per-note table", () => {
     render(<ProgressView summary={summary} />);
     const table = screen.getByRole("table", { name: "Results by note" });
