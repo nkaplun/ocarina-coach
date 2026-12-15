@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { DEFAULT_NOTE_TEXT, FingeringPanel } from "@/components/FingeringPanel";
 import { TuningMeter } from "@/components/TuningMeter";
 import { useMicPitch } from "@/components/useMicPitch";
@@ -13,11 +13,14 @@ import {
   type Note,
 } from "@/lib/notes";
 import { HIT_HOLD_MS } from "@/lib/pitch/constants";
+import { tuningStatus } from "@/lib/pitch/tuning";
 import {
-  INITIAL_HOLD,
-  updateHold,
-  type HoldState,
-} from "@/lib/practice/holdToHit";
+  INITIAL_ATTEMPT,
+  updateAttempt,
+  type AttemptOutcome,
+  type AttemptState,
+} from "@/lib/practice/attempt";
+import { INITIAL_HOLD, type HoldState } from "@/lib/practice/holdToHit";
 import { readSample, type SampleReading } from "@/lib/practice/readSample";
 import { sendResult, toResultRequest } from "@/lib/results/sendResult";
 
@@ -42,18 +45,43 @@ const MATCH_CLASS: Record<Match, string> = {
 const BUTTON_CLASS =
   "self-start rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300";
 
-/** What happened to the last hit's result (S1-8 AC5). */
-type SaveState = "none" | "saved" | "signed-out" | "failed";
+/** What happened to the last attempt's result (S1-8 AC5). */
+type SaveState =
+  | { kind: "none" }
+  | { kind: "saved"; outcome: AttemptOutcome }
+  | { kind: "signed-out" }
+  | { kind: "failed" };
 
-const SAVE_MESSAGE: Record<SaveState, string> = {
-  none: "",
-  saved: "Saved to your progress.",
-  "signed-out": "Sign in to save your progress.",
-  failed: "Couldn't save this result. Your practice still counts here.",
-};
+const NO_SAVE: SaveState = { kind: "none" };
+
+function saveMessage(save: SaveState): string {
+  switch (save.kind) {
+    case "none":
+      return "";
+    case "saved":
+      return save.outcome.hit
+        ? "Saved to your progress."
+        : `Saved as a miss: ${missReason(save.outcome)}.`;
+    case "signed-out":
+      return "Sign in to save your progress.";
+    case "failed":
+      return "Couldn't save this result. Your practice still counts here.";
+  }
+}
+
+/** Why a saved miss didn't count, in the learner's terms. */
+function missReason({ target, played, cents }: AttemptOutcome): string {
+  if (played !== target) {
+    return `you played ${noteLabel(played)}, not ${noteLabel(target)}`;
+  }
+  const status = tuningStatus(cents);
+  return status === "in tune"
+    ? `${noteLabel(target)} wasn't held in tune for half a second`
+    : `${noteLabel(target)} was ${status}`;
+}
 
 type PracticeSessionProps = {
-  /** Send each hit to POST /api/results (S1-8 AC5). Off by default. */
+  /** Send each attempt to POST /api/results (S1-8 AC5). Off by default. */
   saveResults?: boolean;
 };
 
@@ -62,40 +90,41 @@ export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
   const [target, setTarget] = useState<Note>(DEFAULT_TARGET);
   const [reading, setReading] = useState<SampleReading>(NO_READING);
   const [hold, setHold] = useState<HoldState>(INITIAL_HOLD);
-  const [saveState, setSaveState] = useState<SaveState>("none");
+  const [saveState, setSaveState] = useState<SaveState>(NO_SAVE);
+  /** The attempt in progress (S1-8 AC5); the page shows its hold. */
+  const attemptRef = useRef<AttemptState>(INITIAL_ATTEMPT);
   /** Set after a 401: signed-out learners keep practicing, nothing is sent. */
   const savingStoppedRef = useRef(false);
   const { status, start, stop } = useMicPitch((sample, timestampMs) => {
     setReading(readSample(target, sample));
-    // Functional update: samples that arrive in one batch apply in order.
-    setHold((previous) => updateHold(previous, target, sample, timestampMs));
+    // Advanced here, once per sample and in order, and not in a state
+    // updater: React may run an updater twice, which would send twice. The
+    // outcome carries the sample that finished the attempt.
+    const update = updateAttempt(
+      attemptRef.current,
+      target,
+      sample,
+      timestampMs,
+    );
+    attemptRef.current = update.state;
+    setHold(update.state.hold);
+    if (update.outcome) saveAttempt(update.outcome);
   });
 
-  // S1-8 AC5: one result per hit, only when saving is on.
-  const saveHit = useEffectEvent(() => {
+  // S1-8 AC5: one result per attempt, only when saving is on.
+  function saveAttempt(outcome: AttemptOutcome) {
     if (!saveResults || savingStoppedRef.current) return;
-    if (reading.kind !== "note") return;
-    const request = toResultRequest({
-      hit: true,
-      target,
-      played: reading.played.note,
-      cents: reading.cents,
-    });
-    void sendResult(request).then((outcome) => {
-      if (outcome.ok) {
-        setSaveState("saved");
-      } else if (outcome.reason === "signed-out") {
+    void sendResult(toResultRequest(outcome)).then((result) => {
+      if (result.ok) {
+        setSaveState({ kind: "saved", outcome });
+      } else if (result.reason === "signed-out") {
         savingStoppedRef.current = true;
-        setSaveState("signed-out");
+        setSaveState({ kind: "signed-out" });
       } else {
-        setSaveState("failed");
+        setSaveState({ kind: "failed" });
       }
     });
-  });
-
-  useEffect(() => {
-    if (hold.hit) saveHit();
-  }, [hold.hit]);
+  }
 
   const targetId = useId();
   const detectedId = useId();
@@ -121,8 +150,9 @@ export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
   }
 
   function startOver() {
+    attemptRef.current = INITIAL_ATTEMPT;
     setHold(INITIAL_HOLD);
-    setSaveState("none");
+    setSaveState(NO_SAVE);
   }
 
   function stopListening() {
@@ -256,7 +286,7 @@ export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
             aria-live="polite"
             className="text-sm text-zinc-700 dark:text-zinc-300"
           >
-            {SAVE_MESSAGE[saveState]}
+            {saveMessage(saveState)}
           </p>
           {hold.hit && (
             <button type="button" onClick={startOver} className={BUTTON_CLASS}>
