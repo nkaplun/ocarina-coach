@@ -134,7 +134,7 @@ S1-5 and S1-8 are built at the same time in separate worktrees, and each PR is r
 
 - Sign-in uses GitHub (Auth.js) instead of email links. Every tester and grader has a GitHub account, setup takes minutes, and email links would need a sending service whose free tier only sends to the owner's address. PRD F5 AC1 updated to match.
 - Teacher view is simplified to "see all learners' results". No classes or invites.
-- (S1-9 result goes here.)
+- S1-9 (#20): yes. `anthropics/claude-code-action` runs with a token from `claude setup-token`, stored as the `CLAUDE_CODE_OAUTH_TOKEN` repo secret, with no API key. Passing the job's own `GITHUB_TOKEN` skips the Claude GitHub App, so there's no app install and no `id-token: write`. Comments post as `github-actions[bot]`. Answered Dec 12 in chat; shown working on Dec 15 by the AI review run on PR #42 (run 49640898314).
 
 ## Retro (Sun Dec 14)
 

@@ -1,3 +1,15 @@
 # Reflection: Kishan Kumar Selvakumar Anandraj
 
-To be added by Kishan.
+My part of Project 3 was the CI workflow, the live practice page, the AI review job and the security sub-agent, plus reviewing every PR Nicholas opened. Claude Code wrote nearly all of the code in my PRs; every disclosure line says about 95%. My work was the plans, the approvals, and checking what came back.
+
+**Re-running the checks was where I added the most.** I reviewed each of Nicholas's PRs in a fresh Claude session with C.L.E.A.R. headings, and I re-ran everything on a clean checkout instead of trusting the PR's table. That is how #23's bug showed up: `/api/auth/session` returned the raw session token while every test passed. Smaller problems only showed up the same way. #32's "usually flat" label counted in-tune hits. #33 and #34 had never run CI, because they were branched before the workflow reached `main`: their only green check was Vercel.
+
+**Test seams made the hardest feature the easiest to trust.** The practice page depends on a microphone, the Web Audio API and timing. CLAUDE.md keeps the mic in one hook and everything else in pure functions, so the tests feed generated sine waves through a fake mic, and each AC has a `[red]` commit before its `[green]`. When Nicholas played a real ocarina into it on Dec 15, the note, the meter and **Hit!** worked on the first try. What TDD didn't settle was what an "attempt" means. Late on Dec 14 I rewrote AC5 so that each sustained sound saves one row, because that is what the progress page counts. Tests only check the rules you thought to write down.
+
+**An AI reviewer is a check, not a reviewer.** I built two. The AI review job's (#37) most useful early finding was about itself: its allow rule let a prompt-injected PR post any runner file with `--body-file`. Nicholas pinned that rule to stdin. The security sub-agent (#36), run blind on #27, found 2 of the 8 items in my human review. It missed the one I cared about most, the route reading the body before the 401 check, even though it read that file. That's why both stay advisory and why AI review is not a required check.
+
+**Permissions are narrower than they look.** Our settings deny `Read(./.env*)`, but during my Dec 14 re-check of #23, a review session read `.env.example` through `git show`. A new agent file in a worktree wasn't loaded by a session started in the main checkout, so the #36 run had to be headless. Both times the tool did what it was configured to do, and my picture of it was wrong. Now I test a restriction by trying to get around it, not by reading the config.
+
+**Where I fell short.** My CI PR (#29) skipped `next build` because Vercel builds every PR, even though my own #23 review had shown that the build needs `DATABASE_URL`. #34 then passed all five checks and failed on Vercel, and #40 adds the missing job. My Sprint 1 items slipped, so on Dec 14 I handed Gitleaks (#18) and the E2E test (#35) to Nicholas, confirmed on Dec 15, to finish #19, #36 and #37. Nicholas also finished #41 by merging `main` and switching saving on himself.
+
+**What I would do differently:** start the setup-only pipeline items (secrets scan, E2E) on day one instead of last, branch from current `main` every time, and put a build in CI from the start.
