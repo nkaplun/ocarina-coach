@@ -7,7 +7,7 @@
 
 Learn the ocarina with live pitch feedback. Ocarina Coach shows which holes to cover for each note, listens to you play through the microphone, and tells you whether you hit the right note and whether it was in tune. Learners see their progress and the notes they miss most; teachers see every learner's results by note.
 
-Built by Nicholas Kaplun and Kishan Kumar for CS6983 AI Coding (Northeastern, Fall 2026), Project 3.
+Built by Nicholas Kaplun and Kishan Kumar Selvakumar Anandraj for CS6983 AI Coding (Northeastern, Fall 2026), Project 3.
 
 ## Why
 
