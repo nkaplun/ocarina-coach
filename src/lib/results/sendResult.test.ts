@@ -9,6 +9,7 @@ import {
 
 const A_SHARP_4: Note = 70;
 const C5: Note = 72;
+const D5: Note = 74;
 
 const REQUEST: ResultRequest = {
   targetNote: "C5",
@@ -22,13 +23,20 @@ function reply(status: number): Response {
   return { status, ok: status >= 200 && status < 300 } as Response;
 }
 
-describe("S1-8 AC5 sending a hit to POST /api/results", () => {
+describe("S1-8 AC5 sending an attempt to POST /api/results", () => {
   it("is switched off until #16 is merged and the note format is decided", () => {
     expect(SAVE_RESULTS_ENABLED).toBe(false);
   });
 
-  it("builds the request with sharp note names and cents to 0.1", () => {
-    expect(toResultRequest(A_SHARP_4, A_SHARP_4, 3.456)).toEqual({
+  it("builds the request for a hit with sharp note names and cents to 0.1", () => {
+    expect(
+      toResultRequest({
+        hit: true,
+        target: A_SHARP_4,
+        played: A_SHARP_4,
+        cents: 3.456,
+      }),
+    ).toEqual({
       targetNote: "A#4",
       detectedNote: "A#4",
       cents: 3.5,
@@ -36,9 +44,21 @@ describe("S1-8 AC5 sending a hit to POST /api/results", () => {
     });
   });
 
+  it("sends a miss as hit: false, with the note played and cents from the target", () => {
+    expect(
+      toResultRequest({ hit: false, target: C5, played: D5, cents: 50 }),
+    ).toEqual({
+      targetNote: "C5",
+      detectedNote: "D5",
+      cents: 50,
+      hit: false,
+    });
+  });
+
   it("keeps cents inside -50..+50, as the API requires", () => {
-    expect(toResultRequest(C5, C5, 73).cents).toBe(50);
-    expect(toResultRequest(C5, C5, -80).cents).toBe(-50);
+    const hitC5 = { hit: true, target: C5, played: C5 };
+    expect(toResultRequest({ ...hitC5, cents: 73 }).cents).toBe(50);
+    expect(toResultRequest({ ...hitC5, cents: -80 }).cents).toBe(-50);
   });
 
   it("POSTs the request as JSON to /api/results", async () => {

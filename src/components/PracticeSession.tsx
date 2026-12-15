@@ -75,7 +75,12 @@ export function PracticeSession({ saveResults = false }: PracticeSessionProps) {
   const saveHit = useEffectEvent(() => {
     if (!saveResults || savingStoppedRef.current) return;
     if (reading.kind !== "note") return;
-    const request = toResultRequest(target, reading.played.note, reading.cents);
+    const request = toResultRequest({
+      hit: true,
+      target,
+      played: reading.played.note,
+      cents: reading.cents,
+    });
     void sendResult(request).then((outcome) => {
       if (outcome.ok) {
         setSaveState("saved");

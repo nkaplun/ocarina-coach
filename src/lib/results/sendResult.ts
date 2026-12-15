@@ -1,5 +1,6 @@
-import { noteName, type Note } from "@/lib/notes";
+import { noteName } from "@/lib/notes";
 import { MAX_CENTS } from "@/lib/pitch/constants";
+import type { AttemptOutcome } from "@/lib/practice/attempt";
 
 /** The results API from #16. */
 const RESULTS_URL = "/api/results";
@@ -29,18 +30,14 @@ export type SaveOutcome =
       reason: "signed-out" | "rejected" | "unavailable" | "network";
     };
 
-/** Builds the request for one hit. The only place the note format lives. */
-export function toResultRequest(
-  target: Note,
-  played: Note,
-  cents: number,
-): ResultRequest {
-  const clamped = Math.min(MAX_CENTS, Math.max(-MAX_CENTS, cents));
+/** Builds the request for one attempt. The only place the note format lives. */
+export function toResultRequest(outcome: AttemptOutcome): ResultRequest {
+  const clamped = Math.min(MAX_CENTS, Math.max(-MAX_CENTS, outcome.cents));
   return {
     // Note names in sharp spelling, as #16 stores them today. If #16 moves
     // to MIDI numbers, change these two lines and their test.
-    targetNote: noteName(target),
-    detectedNote: noteName(played),
+    targetNote: noteName(outcome.target),
+    detectedNote: noteName(outcome.played),
     // `|| 0` turns -0 into 0.
     cents: Math.round(clamped * 10) / 10 || 0,
     hit: true,
