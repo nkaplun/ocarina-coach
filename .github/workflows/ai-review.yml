@@ -48,7 +48,9 @@ jobs:
           claude_args: |
             --permission-mode default
             --max-turns 30
-            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+            # Comment pinned to this PR and stdin only: no --body-file <path>,
+            # so a prompt-injected PR can't post a runner file (PR #42 R1).
+            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment ${{ github.event.pull_request.number }} --body-file -:*)"
             --disallowedTools "Edit,Write,NotebookEdit,Bash(git push:*)"
           prompt: |
             REPO: ${{ github.repository }}
