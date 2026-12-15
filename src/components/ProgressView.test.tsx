@@ -83,7 +83,7 @@ describe("#30 AC4 empty state", () => {
     expect(screen.getByText(/No practice saved yet/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /practice/i })).toHaveAttribute(
       "href",
-      "/chart",
+      "/practice",
     );
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
