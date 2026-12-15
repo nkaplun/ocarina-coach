@@ -6,11 +6,10 @@ import type { AttemptOutcome } from "@/lib/practice/attempt";
 const RESULTS_URL = "/api/results";
 
 /**
- * The check for S1-8 AC5: no result is sent until #16 (POST /api/results,
- * PR #27) is on main and the stored note format (names or MIDI numbers) is
- * decided. Turn it on in the PR that does both.
+ * Switch for S1-8 AC5. On since #16 (POST /api/results, PR #27) merged.
+ * Notes are saved as text in sharp spelling (decided on PR #22).
  */
-export const SAVE_RESULTS_ENABLED = false;
+export const SAVE_RESULTS_ENABLED = true;
 
 /**
  * Body for POST /api/results. Same shape as ResultRequest in #16; import
