@@ -15,7 +15,8 @@
 - Merge with a merge commit, never squash, so `[red]` → `[green]` commits stay in `main`'s history.
 - **Stacked PRs:** after the bottom PR merges, change the next PR's base to `main` before merging it. GitHub does not do this while the old base branch exists. (Sprint 2 lesson: #33 and #34 merged into their base branches, and PR #43 had to land them on `main`.)
 - A page that reads the session must render per request (`export const instant = false`). The CI Build job catches a missing one (#39).
-- CI must pass (ESLint, Prettier, Typecheck, Vitest, npm audit). Vercel posts a preview link on every PR.
+- CI must pass (ESLint, Prettier, Typecheck, Vitest, npm audit, Build, E2E). AI review is advisory, not required. Vercel posts a preview link on every PR.
+- Commits go through the Gitleaks pre-commit hook (`git config core.hooksPath .githooks`, see README).
 
 ## Session logs
 

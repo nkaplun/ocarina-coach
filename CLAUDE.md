@@ -28,7 +28,9 @@ Ocarina Coach is a browser app for beginners on a **12-hole Alto C ocarina (A4â€
 | Validation | zod 4 | Request schemas live in `src/lib/` next to the logic |
 | Tests | Vitest 4, jsdom, Testing Library, jest-dom | Config: `vitest.config.mts`, `vitest.setup.ts` |
 | Hosting | Vercel (preview per branch, production from `main`) | Gives HTTPS, which `getUserMedia` requires outside localhost |
-| CI | GitHub Actions `.github/workflows/ci.yml`, `ai-review.yml` | ESLint, Prettier, Typecheck, Vitest, npm audit (#17), Build (#39); advisory AI review (#37) |
+| CI | GitHub Actions `.github/workflows/ci.yml`, `ai-review.yml` | ESLint, Prettier, Typecheck, Vitest, npm audit (#17), Build (#39), E2E with Playwright (#35); advisory AI review (#37) |
+| E2E | Playwright 1.66, `e2e/`, `playwright.config.ts` | `npm run build && npm run e2e`; Chromium's fake mic plays a generated C5 tone |
+| Secrets | Gitleaks pre-commit hook, `.githooks/pre-commit` | `git config core.hooksPath .githooks` once per clone (#18) |
 
 ```bash
 npm run dev            # http://localhost:3000
@@ -131,4 +133,4 @@ Defined in `.claude/settings.json`; scripts in `.claude/hooks/`. They load when 
 | 1.2 | 2026-12-11 | Added Hooks section: Prettier on edit (Markdown skipped) and `npm test` on stop (issue #15) |
 | 1.3 | 2026-12-14 | Stop hook allows `[red]` steps and fresh clones, and no longer reruns tests on the retry (PR #26 review) |
 | 2.0 | 2026-12-14 | P3 rewrite: real stack (GitHub sign-in, Neon + Prisma, zod, CI), decisions 9-12 from the Sprint 1 reviews, OWASP and workflow rules moved to imported files (`docs/claude/`) |
-| 2.1 | 2026-12-15 | Practice page and AI review in the stack table; Build job; stacked-PR retarget rule in `workflow.md` (PR #43); Prettier note fixed (PR #26 review) |
+| 2.1 | 2026-12-15 | Practice page, AI review, E2E and Gitleaks in the stack table; Build job; stacked-PR retarget rule in `workflow.md` (PR #43); Prettier note fixed (PR #26 review) |

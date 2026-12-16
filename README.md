@@ -73,23 +73,26 @@ npm ci                      # install the lockfile as-is (also runs prisma gener
 cp .env.example .env        # then fill in DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET
 npx prisma migrate deploy   # create the tables in your database
 npx next typegen            # route types that typecheck needs
+git config core.hooksPath .githooks   # turn on the Gitleaks pre-commit hook (needs `brew install gitleaks`)
 npm run dev                 # http://localhost:3000
 ```
 
 - GitHub sign-in needs an OAuth app with callback `http://localhost:3000/api/auth/callback/github`. Setup details: [docs/p3/deploy.md](docs/p3/deploy.md).
+- **Gitleaks hook:** `.githooks/pre-commit` scans your staged changes and blocks the commit if it finds a secret. It also blocks commits when Gitleaks isn't installed, so install it first ([other platforms](https://github.com/gitleaks/gitleaks#installing)). Evidence: [docs/p3/evidence/issue-18-gitleaks-blocked.md](docs/p3/evidence/issue-18-gitleaks-blocked.md).
 - **`npx next typegen`:** `tsc` needs route types such as `LayoutProps`, which Next generates into the gitignored `.next/`. Running `npm run dev` or `npm run build` once also generates them.
 
 ## Checks
 
 ```bash
 npm test                    # unit + integration tests (Vitest)
-npm run coverage            # coverage over src/lib and src/components (92% lines at submission)
+npm run coverage            # coverage over src/lib and src/components (96% lines at submission)
+npx playwright install chromium && npm run build && npm run e2e   # E2E tests in a real browser
 npm run lint && npm run typecheck
 npx prettier --check .
 npm audit --audit-level=high
 ```
 
-CI runs the same checks on every pull request and on every push to `main`.
+CI runs the same checks, plus `next build` and the E2E tests, on every pull request and on every push to `main`. An advisory AI review comments on every PR.
 
 ## How this repo is built with Claude Code
 
