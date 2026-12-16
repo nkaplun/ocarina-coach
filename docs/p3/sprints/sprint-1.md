@@ -134,15 +134,40 @@ S1-5 and S1-8 are built at the same time in separate worktrees, and each PR is r
 
 - Sign-in uses GitHub (Auth.js) instead of email links. Every tester and grader has a GitHub account, setup takes minutes, and email links would need a sending service whose free tier only sends to the owner's address. PRD F5 AC1 updated to match.
 - Teacher view is simplified to "see all learners' results". No classes or invites.
-- (S1-9 result goes here.)
+- S1-9 (#20): yes. `anthropics/claude-code-action` runs with a token from `claude setup-token`, stored as the `CLAUDE_CODE_OAUTH_TOKEN` repo secret, with no API key. Passing the job's own `GITHUB_TOKEN` skips the Claude GitHub App, so there's no app install and no `id-token: write`. Comments post as `github-actions[bot]`. Answered Dec 12 in chat; shown working on Dec 15 by the AI review run on PR #42 (run 49640898314).
 
-## Retro (fill in Sat morning)
+## Retro (Sun Dec 14)
+
+The sprint was planned to end Saturday noon. It ran to Sunday morning, because reviews and their fixes happened in one batch instead of as each PR opened.
+
+**Outcome against the sprint goal**
+
+| Goal | Result |
+|---|---|
+| Production URL on Vercel, preview per PR | Done (#14, PR #25) |
+| Sign in and pick a role | Done (#13, PR #23) |
+| Save a hit for the signed-in learner | Done (#16, PR #27), checked end to end (201 + row in Neon) |
+| CI on every PR | Done (#17, PR #29): ESLint, Prettier, Typecheck, Vitest, npm audit |
+| 2 Claude Code hooks | Done (#15, PR #26) |
+| Gitleaks before each commit | Moved to Sprint 2 (#18) |
+| F3 live practice page | Moved to Sprint 2 (#19) |
+| Package conflict that blocked a clean install | Fixed (#21, PR #28) |
+| AI PR review credential (spike) | Answered (#20): `claude setup-token` as a repo secret |
 
 **What went well**
--
+- Test-first held up: every feature PR has `[red]` commits before `[green]`, and the red commits fail on behavior, not on missing imports.
+- Reviews were deep. Running each review in a fresh Claude session with C.L.E.A.R. headings, then re-running the checks on a clean checkout, found a real session-token leak (#23 B1), a status-code gap only visible in a production build (B2), and two session logs that leaked account names.
+- The `/fix-issue` skill plus a short follow-up message per issue kept every session on the same steps: plan, approval, tests, checks, PR, log.
+- A separate worktree for #16 kept two sessions from switching branches under each other (that happened once before the worktree, on #13).
 
 **What didn't**
--
+- Nothing merged until Sunday. Stacked PRs (#22 → #23 → #27) meant one fix at the bottom had to be carried up through every branch.
+- Two session logs leaked other account names through the redaction script itself. Fixing that needed a history rewrite and force pushes on four branches.
+- GitHub sign-in doesn't work on Vercel preview links, so every signed-in check had to be done locally.
+- The `/fix-issue` skill still defaults to `fix/` branches and the HW5 screenshot folder, so every session needed the same corrections.
 
 **What we change in Sprint 2**
--
+- Review and merge each PR as soon as it is ready instead of stacking more than two.
+- Search every session log for emails, account names and home paths before committing it (now a rule in `docs/claude/workflow.md`).
+- Post a standup at the start and end of each work block.
+- Keep the remaining scope to what the rubric needs: practice page, E2E test, security sub-agent, AI review, Gitleaks, docs.
