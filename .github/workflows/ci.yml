@@ -97,6 +97,29 @@ jobs:
       # Reads package-lock.json only, so no install is needed.
       - run: npm audit --audit-level=high
 
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Catches errors only `next build` finds, such as a page that reads the
+    # session but is not marked to render per request (#39). Before this job,
+    # only Vercel's failed-deploy email caught them.
+    env:
+      # Placeholder, not a secret. The build never connects to the database:
+      # every page that reads it renders per request. The DB client only
+      # checks that the variable is set when it is imported.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
   e2e:
     name: E2E
     runs-on: ubuntu-latest
