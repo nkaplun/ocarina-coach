@@ -75,7 +75,7 @@ Nicholas Kaplun and Kishan Kumar Selvakumar Anandraj · CS6983 AI Coding · Fall
 |---|---|
 | 2 sprints with planning and retro | [Sprint 1](sprints/sprint-1.md) (Thu Dec 11 to Sun Dec 14), [Sprint 2](sprints/sprint-2.md) (Sun Dec 14 to Mon Dec 15) |
 | GitHub Issues with testable acceptance criteria | Labels [`sprint-1`](https://github.com/nkaplun/ocarina-coach/issues?q=label%3Asprint-1) and [`sprint-2`](https://github.com/nkaplun/ocarina-coach/issues?q=label%3Asprint-2) |
-| Branch per issue, PR reviews | `feat/<issue>-...` branches; every PR reviewed by the other partner |
+| Branch per issue, PR reviews | `feat/<issue>-...` branches; PRs reviewed by the other partner. Exceptions: #45 (Gitleaks) and #46 (E2E) were merged at 9:30pm on the due date before a partner review, with all CI checks and the AI review green; #43 only re-landed #33 and #34, which Kishan had approved |
 | Async standups (3+ per sprint per partner) | [standups/sprint-1.md](standups/sprint-1.md), [standups/sprint-2.md](standups/sprint-2.md) |
 | Plan and split | [PLAN.md](PLAN.md) |
 
