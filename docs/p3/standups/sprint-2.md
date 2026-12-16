@@ -37,3 +37,8 @@ Blocked: Nothing.
 Done: #36: a read-only `security-reviewer` sub-agent (Read, Grep and Glob only), run blind on #27 with the report posted there. It found 2 of the 8 items in my human review and missed the body-before-401 one (PR #44). Reviewed and approved #40 (CI Build job) after building it merged with `main`: it passes with only a placeholder `DATABASE_URL` and fails on the #34 prerender error. Nicholas merged #41 (saving switched on, checked with a real ocarina) and #42. Confirmed with Nicholas that he has Gitleaks (#18) and the E2E test (#35).
 Next: Sprint 2 retro, reflection, and the video and blog post with Nicholas.
 Blocked: #44 is waiting for review.
+
+### 2026-12-15 (end of day) - Nicholas
+Done: Fixed Kishan's review items on #32 and #33 test-first (sharp/flat label now uses misses only, inside the in-tune band it says "no clear pattern"), replaced the Next.js favicon on #34, and merged `main` down the stack so CI ran on #33 and #34. Merged #22-#27, #32 and #40. #33 and #34 merged into their base branches instead of `main`, so PR #43 landed them; the retarget rule is now in `workflow.md`. On #41: merged `main`, switched saving on (`[red]` → `[green]`), added the `/practice` links, and tested with a real ocarina on localhost and production: hits save and show on `/progress`, and the teacher view shows them. Hardened #42's comment tool after its own AI review (R1). Built #18 Gitleaks pre-commit hook (PR #45) and #35 Playwright E2E with a fake-mic C5 test in CI (PR #46). Docs and submission index updated.
+Next: Merge #44, #45, #46, then #38 last. Branch protection, record the video, publish the blog, submit.
+Blocked: #45 and #46 waiting for Kishan's review.
