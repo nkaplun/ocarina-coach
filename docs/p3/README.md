@@ -6,7 +6,7 @@ Nicholas Kaplun and Kishan Kumar Selvakumar Anandraj · CS6983 AI Coding · Fall
 |---|---|
 | **Live app** | https://ocarina-coach-ashen.vercel.app |
 | **Repository** | https://github.com/nkaplun/ocarina-coach |
-| **Video demo** | TODO: add link |
+| **Video demo** | https://drive.google.com/file/d/1H6U7MUyaV5YYMisHzXGf_guorrrL8g89/view?usp=sharing |
 | **Blog post** | https://dev.to/nkaplun/what-two-ai-assisted-developers-learned-shipping-an-ocarina-app-in-four-days-4h38 |
 | **Reflections** | [Nicholas](reflections/nicholas.md) · [Kishan](reflections/kishan.md) |
 
