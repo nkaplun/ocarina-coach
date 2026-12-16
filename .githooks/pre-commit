@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pre-commit secrets check (issue #18, Sprint 1 S1-7).
+# Scans only the staged changes with Gitleaks and blocks the commit if it
+# finds a secret. Turn it on once per clone:
+#   git config core.hooksPath .githooks
+# Fails closed: if Gitleaks is missing, the commit is blocked with install steps.
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so this commit was blocked." >&2
+  echo "  macOS: brew install gitleaks" >&2
+  echo "  Other: https://github.com/gitleaks/gitleaks#installing" >&2
+  exit 1
+fi
+
+# --redact keeps the secret itself out of the terminal output.
+if ! gitleaks git --pre-commit --staged --redact --no-banner --verbose; then
+  echo "" >&2
+  echo "pre-commit: Gitleaks found a secret in the staged changes. Commit blocked." >&2
+  echo "Remove it (and rotate it if it is real), then commit again." >&2
+  exit 1
+fi
