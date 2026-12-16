@@ -21,7 +21,7 @@ Done: Merged #29 (CI), so all 5 checks now run on every PR. Cleaned personal det
 Next: Finish the #19 practice page with Kishan so the live tuner works in the demo. Merge the PR stack in order (#22 → #23 → #27, #25, #26, #32 → #33 → #34, Kishan's PRs, #38 last). Turn on branch protection, record the video, publish the blog, submit.
 Blocked: Merges are waiting on PR approvals.
 
-Kishan's entries were written on Dec 15 from the commit, PR and review history.
+I (Kishan) wrote the entries below on Dec 15 from the commit, PR and review history plus my own notes.
 
 ### 2026-12-14 - Kishan
 Done: Opened PR #41 for #19. Reworked AC5 so each sustained sound is one attempt, sent as a hit or a miss with cents measured from the target, because that's what the progress page (#32) counts (3 more `[red]` → `[green]` pairs). Re-checked Nicholas's fixes on #22, #23, #25 and #26 and approved all four. Reviewed and approved #27 (S1: the route reads the body before deciding on 401). #28 and #29 merged, so CI now runs on every PR. Handed Gitleaks (#18) and the E2E test (#35) to Nicholas so I can finish #19, #36 and #37.

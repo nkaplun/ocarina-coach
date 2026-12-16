@@ -28,7 +28,7 @@ Done: Read Kishan's C.L.E.A.R. reviews of #22, #23, #25, #26 and fixed every blo
 Next: Sprint 2 (see sprint-2.md).
 Blocked: Nothing. The four rewritten branches need one force push, which only a person can run.
 
-Kishan's entries were written on Dec 15 from the commit, PR and review history.
+I (Kishan) wrote the entries below on Dec 15 from the commit, PR and review history plus my own notes.
 
 ### 2026-12-11 - Kishan
 Done: Read the sprint plan and picked up #17–#21.
